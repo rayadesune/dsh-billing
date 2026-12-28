@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rayadesune/DeepSeek-Harness-chat-billing.git"
+    "url": "git+https://github.com/rayadesune/dsh-billing.git"
   },
   "packageManager": "pnpm@11.7.0",
   "engines": {
