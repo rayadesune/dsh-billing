@@ -1,0 +1,69 @@
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  id-token: write # npm trusted publishing (OIDC)
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Use latest npm CLI (OIDC publish requires >= 11.5.1)
+        run: npm install -g npm@^12
+      - run: pnpm install --frozen-lockfile
+
+      - name: Verify versions match the release tag
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [
+              "package.json",
+              "packages/llm-billing/package.json",
+              "packages/ui-billing/package.json",
+            ];
+            const versions = files.map((f) => JSON.parse(fs.readFileSync(f, "utf8")).version);
+            if (new Set(versions).size !== 1) {
+              console.error("package versions differ:", versions);
+              process.exit(1);
+            }
+            const version = versions[0];
+            if (process.env.GITHUB_REF_TYPE === "tag") {
+              const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+              if (tag !== version) {
+                console.error(`tag ${tag} does not match package version ${version}`);
+                process.exit(1);
+              }
+            }
+            console.log(`publishing version ${version}`);
+          '
+
+      - run: pnpm run lint
+      - run: pnpm run build:host
+      - run: pnpm run typecheck
+      - run: pnpm run build:client
+      - run: pnpm run test
+      - run: pnpm run verify
+
+      # Leaf first, then the client plugin, then the bundle package.
+      # No NODE_AUTH_TOKEN: npm CLI exchanges the GitHub OIDC token automatically.
+      - name: Publish @rayadesu/dsh-llm-billing
+        run: npm publish
+        working-directory: packages/llm-billing
+      - name: Publish @rayadesu/dsh-client-ui-billing
+        run: npm publish
+        working-directory: packages/ui-billing
+      - name: Publish @rayadesu/dsh-billing
+        run: npm publish
