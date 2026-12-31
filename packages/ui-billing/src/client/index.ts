@@ -59,10 +59,16 @@ export async function apply(ctx: ClientContext): Promise<void> {
   // Mount the Remote owned by this plugin; the host half is `dsh-llm-billing`.
   await ctx.remote.$mount(billingRemote)
   // The mounted namespace is read through the explicit service lookup. The
-  // property access `ctx.remote.billing` would require `remote.billing` in this
+  // property access `ctx.remote.billing` would require the namespace in this
   // fiber's inject list, which deadlocks: this apply mounts that namespace, so
   // it cannot also wait for it before running.
-  const billing = ctx.get('remote.billing') as BillingNamespace | undefined
+  //
+  // Cordis 4.3 (dsh 0.4) names associated service keys with `:`
+  // (`remote:billing`); older runtimes spell the same key with `.`
+  // (`remote.billing`). Read the colon key first and fall back to the legacy
+  // spelling so one build serves every supported dsh line.
+  const readService = (key: string): unknown => (ctx as unknown as { get(name: string): unknown }).get(key)
+  const billing = (readService('remote:billing') ?? readService('remote.billing')) as BillingNamespace | undefined
   if (billing === undefined) {
     throw new Error('ui-billing: billing Remote namespace did not mount')
   }

@@ -20180,10 +20180,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		* @module @rayadesu/dsh-client-ui-billing/version
 		*/
 		/** The installed plugin version, e.g. `0.3.10`; `dev` when nothing stamped one. */
-		const PLUGIN_VERSION = "2.1.1";
+		const PLUGIN_VERSION = "2.2.0";
 		//#endregion
 		//#region \0dsh-css:BalanceBadge.module.css.mjs
-		const css$2 = ".C4FKqa_root{position:relative}.C4FKqa_trigger{background:var(--dsw-alias-fill-l2);min-height:32px;color:var(--dsw-alias-label-secondary);cursor:pointer;border:0;border-radius:8px;align-items:center;gap:4px;padding:4px 8px;display:inline-flex}.C4FKqa_trigger:hover,.C4FKqa_trigger:focus-visible{color:var(--dsw-alias-label-primary)}.C4FKqa_trigger svg{transition:transform .12s}.C4FKqa_chevronOpen{transform:rotate(180deg)}.C4FKqa_triggerLines{text-align:left;flex-direction:column;align-items:flex-start;gap:0;display:flex}.C4FKqa_linePrimary{font-variant-numeric:tabular-nums;font-size:12px;line-height:16px}.C4FKqa_lineSecondary{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:15px}.C4FKqa_unavailable{color:var(--dsw-alias-label-tertiary)}.C4FKqa_inlineIcon{color:var(--dsw-alias-label-tertiary);flex:none}.C4FKqa_spinning{color:var(--dsw-alias-label-tertiary);flex:none;animation:.8s linear infinite C4FKqa_spin}@keyframes C4FKqa_spin{to{transform:rotate(360deg)}}.C4FKqa_panel{--billing-type-1-size:11px;--billing-type-1-line:16px;--billing-type-1-tone:var(--dsw-alias-label-tertiary);--billing-type-2-size:12px;--billing-type-2-line:18px;--billing-type-2-tone:var(--dsw-alias-label-secondary);--billing-type-3-size:13px;--billing-type-3-line:18px;--billing-type-3-tone:var(--dsw-alias-label-primary);z-index:100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-specific-menu);width:336px;max-width:min(360px,100vw - 32px);backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-shadow-lv3);border-radius:12px;flex-direction:column;gap:2px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0}.C4FKqa_amountRow{border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.C4FKqa_amountLabel{color:var(--billing-type-3-tone);font-size:var(--billing-type-3-size);line-height:var(--billing-type-3-line);font-variant-numeric:tabular-nums}.C4FKqa_amountRow>.C4FKqa_amountLabel{font-size:15px;line-height:22px}.C4FKqa_todayHit,.C4FKqa_amountToday{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;margin-left:5px}.C4FKqa_spendRow{border-top:1px solid var(--dsw-alias-border-l2);border-radius:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 6px;display:flex}.C4FKqa_dayBucketRow{align-items:center;padding:2px 8px;display:flex}.C4FKqa_dayBucketRow:last-child{padding-bottom:6px}.C4FKqa_costBreakdown{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums}.C4FKqa_amountActions{align-items:center;gap:2px;display:inline-flex}.C4FKqa_infoButton,.C4FKqa_refreshButton{width:24px;height:24px;color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;border-radius:6px;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}.C4FKqa_infoButton:hover,.C4FKqa_infoButton:focus-visible,.C4FKqa_refreshButton:hover,.C4FKqa_refreshButton:focus-visible{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-fill-l2)}.C4FKqa_hint{flex-direction:column;gap:6px;display:flex}.C4FKqa_hintLine{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.C4FKqa_hintVersion{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:16px}.C4FKqa_ranking{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:0;margin-top:5px;padding-top:2px;display:flex}.C4FKqa_rankingTitle{color:var(--billing-type-2-tone);font-size:var(--billing-type-2-size);line-height:var(--billing-type-2-line);padding:6px 8px 2px}.C4FKqa_rankingRow{border-radius:8px;align-items:baseline;gap:0;min-width:0;padding:3px 8px;display:flex}.C4FKqa_rankingRow:hover{background:var(--dsw-alias-fill-l2)}.C4FKqa_rankingIndex{width:16px;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-align:right;flex:none}.C4FKqa_rankingDot{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;white-space:pre;flex:none}.C4FKqa_rankingName{min-width:0;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.C4FKqa_rankingAmount{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;flex:none;margin-left:8px}.C4FKqa_rankingMore{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);padding:2px 8px 4px}";
+		const css$2 = ".q-1cVW_root{position:relative}.q-1cVW_trigger{background:var(--dsw-alias-fill-l2);min-height:32px;color:var(--dsw-alias-label-secondary);cursor:pointer;border:0;border-radius:8px;align-items:center;gap:4px;padding:4px 8px;display:inline-flex}.q-1cVW_trigger:hover,.q-1cVW_trigger:focus-visible{color:var(--dsw-alias-label-primary)}.q-1cVW_trigger svg{transition:transform .12s}.q-1cVW_chevronOpen{transform:rotate(180deg)}.q-1cVW_triggerLines{text-align:left;flex-direction:column;align-items:flex-start;gap:0;display:flex}.q-1cVW_linePrimary{font-variant-numeric:tabular-nums;font-size:12px;line-height:16px}.q-1cVW_lineSecondary{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:15px}.q-1cVW_unavailable{color:var(--dsw-alias-label-tertiary)}.q-1cVW_inlineIcon{color:var(--dsw-alias-label-tertiary);flex:none}.q-1cVW_spinning{color:var(--dsw-alias-label-tertiary);flex:none;animation:.8s linear infinite q-1cVW_spin}@keyframes q-1cVW_spin{to{transform:rotate(360deg)}}.q-1cVW_panel{--billing-type-1-size:11px;--billing-type-1-line:16px;--billing-type-1-tone:var(--dsw-alias-label-tertiary);--billing-type-2-size:12px;--billing-type-2-line:18px;--billing-type-2-tone:var(--dsw-alias-label-secondary);--billing-type-3-size:13px;--billing-type-3-line:18px;--billing-type-3-tone:var(--dsw-alias-label-primary);z-index:100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-specific-menu);width:336px;max-width:min(360px,100vw - 32px);backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-shadow-lv3);border-radius:12px;flex-direction:column;gap:2px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0}.q-1cVW_amountRow{border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.q-1cVW_amountLabel{color:var(--billing-type-3-tone);font-size:var(--billing-type-3-size);line-height:var(--billing-type-3-line);font-variant-numeric:tabular-nums}.q-1cVW_amountRow>.q-1cVW_amountLabel{font-size:15px;line-height:22px}.q-1cVW_todayHit,.q-1cVW_amountToday{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;margin-left:5px}.q-1cVW_spendRow{border-top:1px solid var(--dsw-alias-border-l2);border-radius:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 6px;display:flex}.q-1cVW_dayBucketRow{align-items:center;padding:2px 8px;display:flex}.q-1cVW_dayBucketRow:last-child{padding-bottom:6px}.q-1cVW_costBreakdown{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums}.q-1cVW_amountActions{align-items:center;gap:2px;display:inline-flex}.q-1cVW_infoButton,.q-1cVW_refreshButton{width:24px;height:24px;color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;border-radius:6px;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}.q-1cVW_infoButton:hover,.q-1cVW_infoButton:focus-visible,.q-1cVW_refreshButton:hover,.q-1cVW_refreshButton:focus-visible{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-fill-l2)}.q-1cVW_hint{flex-direction:column;gap:6px;display:flex}.q-1cVW_hintLine{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.q-1cVW_hintVersion{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:16px}.q-1cVW_ranking{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:0;margin-top:5px;padding-top:2px;display:flex}.q-1cVW_rankingTitle{color:var(--billing-type-2-tone);font-size:var(--billing-type-2-size);line-height:var(--billing-type-2-line);padding:6px 8px 2px}.q-1cVW_rankingRow{border-radius:8px;align-items:baseline;gap:0;min-width:0;padding:3px 8px;display:flex}.q-1cVW_rankingRow:hover{background:var(--dsw-alias-fill-l2)}.q-1cVW_rankingIndex{width:16px;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-align:right;flex:none}.q-1cVW_rankingDot{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;white-space:pre;flex:none}.q-1cVW_rankingName{min-width:0;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.q-1cVW_rankingAmount{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;flex:none;margin-left:8px}.q-1cVW_rankingMore{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);padding:2px 8px 4px}";
 		const tagId$2 = "@rayadesu/dsh-client-ui-billing/BalanceBadge.module.css";
 		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$2) + "]") === null) {
 			const tag = document.createElement("style");
@@ -20193,38 +20193,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			document.head.appendChild(tag);
 		}
 		var BalanceBadge_module_css_default = {
-			"amountActions": "C4FKqa_amountActions",
-			"amountLabel": "C4FKqa_amountLabel",
-			"amountRow": "C4FKqa_amountRow",
-			"amountToday": "C4FKqa_amountToday",
-			"chevronOpen": "C4FKqa_chevronOpen",
-			"costBreakdown": "C4FKqa_costBreakdown",
-			"dayBucketRow": "C4FKqa_dayBucketRow",
-			"hint": "C4FKqa_hint",
-			"hintLine": "C4FKqa_hintLine",
-			"hintVersion": "C4FKqa_hintVersion",
-			"infoButton": "C4FKqa_infoButton",
-			"inlineIcon": "C4FKqa_inlineIcon",
-			"linePrimary": "C4FKqa_linePrimary",
-			"lineSecondary": "C4FKqa_lineSecondary",
-			"panel": "C4FKqa_panel",
-			"ranking": "C4FKqa_ranking",
-			"rankingAmount": "C4FKqa_rankingAmount",
-			"rankingDot": "C4FKqa_rankingDot",
-			"rankingIndex": "C4FKqa_rankingIndex",
-			"rankingMore": "C4FKqa_rankingMore",
-			"rankingName": "C4FKqa_rankingName",
-			"rankingRow": "C4FKqa_rankingRow",
-			"rankingTitle": "C4FKqa_rankingTitle",
-			"refreshButton": "C4FKqa_refreshButton",
-			"root": "C4FKqa_root",
-			"spendRow": "C4FKqa_spendRow",
-			"spin": "C4FKqa_spin",
-			"spinning": "C4FKqa_spinning",
-			"todayHit": "C4FKqa_todayHit",
-			"trigger": "C4FKqa_trigger",
-			"triggerLines": "C4FKqa_triggerLines",
-			"unavailable": "C4FKqa_unavailable"
+			"amountActions": "q-1cVW_amountActions",
+			"amountLabel": "q-1cVW_amountLabel",
+			"amountRow": "q-1cVW_amountRow",
+			"amountToday": "q-1cVW_amountToday",
+			"chevronOpen": "q-1cVW_chevronOpen",
+			"costBreakdown": "q-1cVW_costBreakdown",
+			"dayBucketRow": "q-1cVW_dayBucketRow",
+			"hint": "q-1cVW_hint",
+			"hintLine": "q-1cVW_hintLine",
+			"hintVersion": "q-1cVW_hintVersion",
+			"infoButton": "q-1cVW_infoButton",
+			"inlineIcon": "q-1cVW_inlineIcon",
+			"linePrimary": "q-1cVW_linePrimary",
+			"lineSecondary": "q-1cVW_lineSecondary",
+			"panel": "q-1cVW_panel",
+			"ranking": "q-1cVW_ranking",
+			"rankingAmount": "q-1cVW_rankingAmount",
+			"rankingDot": "q-1cVW_rankingDot",
+			"rankingIndex": "q-1cVW_rankingIndex",
+			"rankingMore": "q-1cVW_rankingMore",
+			"rankingName": "q-1cVW_rankingName",
+			"rankingRow": "q-1cVW_rankingRow",
+			"rankingTitle": "q-1cVW_rankingTitle",
+			"refreshButton": "q-1cVW_refreshButton",
+			"root": "q-1cVW_root",
+			"spendRow": "q-1cVW_spendRow",
+			"spin": "q-1cVW_spin",
+			"spinning": "q-1cVW_spinning",
+			"todayHit": "q-1cVW_todayHit",
+			"trigger": "q-1cVW_trigger",
+			"triggerLines": "q-1cVW_triggerLines",
+			"unavailable": "q-1cVW_unavailable"
 		};
 		/**
 		* Today's two bucket detail lines, rendered under the 今日 Token / 今日花费 row:
@@ -21106,7 +21106,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		}
 		//#endregion
 		//#region \0dsh-css:SpendCard.module.css.mjs
-		const css$1 = ".fXRf8W_root{font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));display:contents}.fXRf8W_anchor{min-width:0;display:inline-flex}.fXRf8W_pill{box-sizing:border-box;max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:24px;align-items:center;gap:6px;padding:1px 8px;display:inline-flex}.fXRf8W_pill:hover,.fXRf8W_pill[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}.fXRf8W_pill svg{flex:none;width:14px;height:14px}.fXRf8W_label{text-overflow:ellipsis;min-width:0;overflow:hidden}.fXRf8W_sep{color:var(--dsw-alias-separator-primary);margin:0 6px}@media (width<=480px){.fXRf8W_label{display:none}}.fXRf8W_panel{z-index:1100;box-sizing:border-box;background:var(--dsw-specific-menu);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);cursor:default;position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:max(12px, calc(anchor(top) + 8px));left:max(12px, anchor(left));height:fit-content;min-height:0;max-height:calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top,12px)));position-try-fallbacks:--billing-spend-window, --billing-spend-opposite, --billing-spend-viewport;border:0;border-radius:12px;place-self:end start;margin:0;padding:16px;font-size:12px;line-height:18px;position:fixed;right:12px;overflow:hidden auto}@position-try --billing-spend-window{position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:max(12px, calc(anchor(top) + 8px));left:12px;right:12px;margin:0;align-self:safe end;justify-self:safe end}@position-try --billing-spend-opposite{top:max(12px, calc(anchor(bottom) + 8px));bottom:12px;align-self:start}@position-try --billing-spend-viewport{position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:12px;left:12px;right:12px;margin:0;align-self:safe start;justify-self:safe end}.fXRf8W_title{color:var(--dsw-alias-label-primary);justify-content:space-between;gap:16px;margin-bottom:8px;font-weight:500;display:flex}.fXRf8W_titleLabel{align-items:center;gap:6px;min-width:0;display:inline-flex}.fXRf8W_titleLabel svg{flex:none;width:14px;height:14px}.fXRf8W_titleValue{font-variant-numeric:tabular-nums}.fXRf8W_titleRule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}.fXRf8W_details{color:var(--dsw-alias-label-tertiary);grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;display:grid}.fXRf8W_details dt,.fXRf8W_details dd{min-width:0;margin:0}.fXRf8W_details dd{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:right}";
+		const css$1 = ".FjxqSW_root{font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));display:contents}.FjxqSW_anchor{min-width:0;display:inline-flex}.FjxqSW_pill{box-sizing:border-box;max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;cursor:pointer;background:0 0;border:none;border-radius:24px;align-items:center;gap:6px;padding:1px 8px;display:inline-flex}.FjxqSW_pill:hover,.FjxqSW_pill[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}.FjxqSW_pill svg{flex:none;width:14px;height:14px}.FjxqSW_label{text-overflow:ellipsis;min-width:0;overflow:hidden}.FjxqSW_sep{color:var(--dsw-alias-separator-primary);margin:0 6px}@media (width<=480px){.FjxqSW_label{display:none}}.FjxqSW_panel{z-index:1100;box-sizing:border-box;background:var(--dsw-specific-menu);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);cursor:default;position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:max(12px, calc(anchor(top) + 8px));left:max(12px, anchor(left));height:fit-content;min-height:0;max-height:calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top,12px)));position-try-fallbacks:--billing-spend-window, --billing-spend-opposite, --billing-spend-viewport;border:0;border-radius:12px;place-self:end start;margin:0;padding:16px;font-size:12px;line-height:18px;position:fixed;right:12px;overflow:hidden auto}@position-try --billing-spend-window{position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:max(12px, calc(anchor(top) + 8px));left:12px;right:12px;margin:0;align-self:safe end;justify-self:safe end}@position-try --billing-spend-opposite{top:max(12px, calc(anchor(bottom) + 8px));bottom:12px;align-self:start}@position-try --billing-spend-viewport{position-area:none;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:12px;left:12px;right:12px;margin:0;align-self:safe start;justify-self:safe end}.FjxqSW_title{color:var(--dsw-alias-label-primary);justify-content:space-between;gap:16px;margin-bottom:8px;font-weight:500;display:flex}.FjxqSW_titleLabel{align-items:center;gap:6px;min-width:0;display:inline-flex}.FjxqSW_titleLabel svg{flex:none;width:14px;height:14px}.FjxqSW_titleValue{font-variant-numeric:tabular-nums}.FjxqSW_titleRule{border-top:.5px solid var(--dsw-alias-border-l2);margin-bottom:10px}.FjxqSW_details{color:var(--dsw-alias-label-tertiary);grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0;display:grid}.FjxqSW_details dt,.FjxqSW_details dd{min-width:0;margin:0}.FjxqSW_details dd{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:right}";
 		const tagId$1 = "@rayadesu/dsh-client-ui-billing/SpendCard.module.css";
 		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$1) + "]") === null) {
 			const tag = document.createElement("style");
@@ -21116,17 +21116,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			document.head.appendChild(tag);
 		}
 		var SpendCard_module_css_default = {
-			"anchor": "fXRf8W_anchor",
-			"details": "fXRf8W_details",
-			"label": "fXRf8W_label",
-			"panel": "fXRf8W_panel",
-			"pill": "fXRf8W_pill",
-			"root": "fXRf8W_root",
-			"sep": "fXRf8W_sep",
-			"title": "fXRf8W_title",
-			"titleLabel": "fXRf8W_titleLabel",
-			"titleRule": "fXRf8W_titleRule",
-			"titleValue": "fXRf8W_titleValue"
+			"anchor": "FjxqSW_anchor",
+			"details": "FjxqSW_details",
+			"label": "FjxqSW_label",
+			"panel": "FjxqSW_panel",
+			"pill": "FjxqSW_pill",
+			"root": "FjxqSW_root",
+			"sep": "FjxqSW_sep",
+			"title": "FjxqSW_title",
+			"titleLabel": "FjxqSW_titleLabel",
+			"titleRule": "FjxqSW_titleRule",
+			"titleValue": "FjxqSW_titleValue"
 		};
 		//#endregion
 		//#region lib/types/client/SpendCard.js
@@ -21332,7 +21332,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		}
 		//#endregion
 		//#region \0dsh-css:TurnCostAction.module.css.mjs
-		const css = ".CgVsGW_cost{font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:var(--dsw-alias-label-tertiary);white-space:nowrap;order:1;margin-left:8px}";
+		const css = "._98Ko4W_cost{font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));color:var(--dsw-alias-label-tertiary);white-space:nowrap;order:1;margin-left:8px}";
 		const tagId = "@rayadesu/dsh-client-ui-billing/TurnCostAction.module.css";
 		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
 			const tag = document.createElement("style");
@@ -21341,7 +21341,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			tag.textContent = css;
 			document.head.appendChild(tag);
 		}
-		var TurnCostAction_module_css_default = { "cost": "CgVsGW_cost" };
+		var TurnCostAction_module_css_default = { "cost": "_98Ko4W_cost" };
 		//#endregion
 		//#region lib/types/client/TurnCostAction.js
 		/** Per-turn billed-cost label in the closing assistant message's actions row. */
@@ -21538,7 +21538,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		*/
 		async function apply(ctx) {
 			await ctx.remote.$mount(TYPERT_REMOTE);
-			const billing = ctx.get("remote.billing");
+			const readService = (key) => ctx.get(key);
+			const billing = readService("remote:billing") ?? readService("remote.billing");
 			if (billing === void 0) throw new Error("ui-billing: billing Remote namespace did not mount");
 			ctx.effect(() => ctx.locale.register(NS, {
 				zh,

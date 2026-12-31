@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions: [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-31
+
+### Changed
+- Compatible with dsh 0.4.0-rc.2: `@deepseek-ai/dsh*` peer ranges widened to
+  `^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.2` (the `engines.dsh` floor already
+  admitted the 0.4.0 line, so the compatibility preflight was not what blocked
+  upgrades; the peers now name the line explicitly as well).
+- The client half resolves the `billing` Remote namespace through Cordis 4.3's
+  `remote:billing` associated service key (dsh 0.4) and falls back to the
+  legacy `remote.billing` spelling on older runtimes, which still normalize the
+  dotted form only until a later Cordis breaking release.
+- Host and client sources typecheck against the 0.4.0-rc.2 packages; the
+  build/test toolchain stays on the 0.2.2-rc.5 line because the published
+  0.4.0-rc.2 client test-runtime imports unpublished source modules.
+
 ## [2.1.1] — 2026-12-16
 
 ### Fixed

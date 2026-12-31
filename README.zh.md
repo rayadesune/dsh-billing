@@ -103,11 +103,11 @@ dsh profile 通过 pnpm 安装插件，而 pnpm 11 的供应链发布龄门槛�
   ```
 
 - 或者在 24 小时窗口内用**显式钉版本**安装（显式钉版本可绕开门槛；三个包名都要钉——两个
-  插件包随 bundle 传递安装，也要各自钉住才能过门槛；把 `0.3.0` 换成你要的版本；
+  插件包随 bundle 传递安装，也要各自钉住才能过门槛；把 `2.2.0` 换成你要的版本；
   源码构建的 dsh 用 `pnpm dsh …`，同上）：
 
   ```bash
-  dsh plugin --profile web add @rayadesu/dsh-billing@0.3.0 @rayadesu/dsh-llm-billing@0.3.0 @rayadesu/dsh-client-ui-billing@0.3.0
+  dsh plugin --profile web add @rayadesu/dsh-billing@2.2.0 @rayadesu/dsh-llm-billing@2.2.0 @rayadesu/dsh-client-ui-billing@2.2.0
   ```
 
 手动补行（仅当不想用 bundle 时）：
@@ -147,15 +147,19 @@ dsh plugin --profile web update --latest  # 忽略声明的版本区间，把所
 
 两个插件包把它们依赖的 DeepSeek Harness 包（`@deepseek-ai/cordis`、
 `@deepseek-ai/dsh-credentials`、`@deepseek-ai/dsh-session` 以及客户端运行时包）
-声明为 `peerDependencies`（`^0.2.2-rc.5 || ^0.3.0-rc.2`，同时覆盖 0.2.2 与 0.3.0
-两条发布线）。dsh profile 默认不自动安装 peer，所以这些由 dsh 安装本身通过
-`profiles/node_modules` 回退提供，而不是从 registry 拉取——无需额外安装，安装机也
-不需要 registry token。
+声明为 `peerDependencies`（`^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.2`，覆盖 0.2.2、
+0.3.0、0.4.0 三条发布线），同时声明 `engines.dsh: ">=0.2.2-rc.5"`——兼容性预检在
+存在 `engines.dsh` 时只看它，后续 dsh 升级无需再发插件版本。dsh profile 默认不自动
+安装 peer，所以这些由 dsh 安装本身通过 `profiles/node_modules` 回退提供，而不是从
+registry 拉取——无需额外安装，安装机也不需要 registry token。
 
 这个区间不是摆设：dsh 0.3.0 起，组 profile 时会跑插件兼容性预检，把每一条
 `@deepseek-ai/dsh*` peer 与当前运行时版本比对，区间不覆盖就直接禁用该行、根本不会
-挂载（stderr 打 `dsh: disabling profile plugin row ...`）。所以只钉在 0.2.2 线的插件
+挂载（stderr 打 `dsh: disabling profile plugin row ...`）。所以只钉在旧发布线的插件
 会在 dsh 升级后从应用里消失，直到 peer 区间放开——本区间正是为此。
+
+dsh 0.4（Cordis 4.3）起关联服务键改用 `:`（`remote:billing`）；浏览器半先读新写法，
+读不到再回退旧的 `remote.billing`，因此同一份构建可服务 peer 区间内的所有发布线。
 
 这些已发布的客户端包里有两个会把只写在 `devDependencies` 里的运行时模块直接 import 进
 产物（`dsh-client-store` → `zustand`/`immer`；`dsh-client-ui-primitives` → markdown 视图栈

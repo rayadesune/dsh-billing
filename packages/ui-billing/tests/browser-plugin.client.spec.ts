@@ -138,7 +138,7 @@ function dockEntryIds(ctx: Context): (string | undefined)[] {
 }
 
 /** Boot the browser half over a real slot tree that declares every list it fills. */
-async function bench(): Promise<{
+async function bench(options: { billingKey?: 'remote.billing' | 'remote:billing' } = {}): Promise<{
   ctx: Context
   fiber: ReturnType<Context['plugin']>
   getBalance: ReturnType<typeof vi.fn>
@@ -164,7 +164,8 @@ async function bench(): Promise<{
   // face onto the slot registry.
   ctx.provide('configForms', { get: () => stubConfigForm().scope } as never)
   // The `remote` Service gives the associate mechanism a target; the generated
-  // namespace lives as the sibling `remote.billing` service.
+  // namespace lives as the sibling associated service, spelled `remote.billing`
+  // before Cordis 4.3 (dsh 0.3) and `remote:billing` since (dsh 0.4).
   class RemoteService extends Service {
     constructor(serviceCtx: Context) {
       super(serviceCtx, 'remote')
@@ -184,7 +185,7 @@ async function bench(): Promise<{
     .mockResolvedValue({ ok: true, value: DELEGATED_SPEND })
   const getSessionTurnSpends = vi.fn<(sessionId: SessionId) => Promise<TurnSpendsResult>>()
     .mockResolvedValue({ ok: true, value: TURN_SPENDS })
-  ctx.provide('remote.billing', { getBalance, getSessionSpend, getTodaySpend, getTodaySessionsSpend, getDelegatedSpend, getSessionTurnSpends })
+  ctx.provide(options.billingKey ?? 'remote.billing', { getBalance, getSessionSpend, getTodaySpend, getTodaySessionsSpend, getDelegatedSpend, getSessionTurnSpends })
   await ctx.plugin({ inject: localeInject, apply: applyLocale }).await()
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
@@ -194,6 +195,13 @@ async function bench(): Promise<{
 describe('ui-billing browser half', () => {
   it('declares the services it binds', () => {
     expect(inject).toEqual(['slots', 'locale', 'remote'])
+  })
+
+  it('resolves the billing namespace under the Cordis 4.3 colon key (dsh 0.4)', async () => {
+    const { ctx } = await bench({ billingKey: 'remote:billing' })
+    expect(headerEntryIds(ctx)).toContain('billing-balance')
+    expect(actionsEntryIds(ctx)).toContain('billing-turn-cost')
+    expect(dockEntryIds(ctx)).toContain('billing-spend')
   })
 
   it('registers the header utility, and fiber teardown removes it (HMR safety)', async () => {

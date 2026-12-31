@@ -113,11 +113,11 @@ latest version right after a publish:
 - Or, within the 24-hour window, install with explicitly pinned versions (an
   explicit pin bypasses the age gate; pin all three names — the bundle's two
   plugin packages install transitively and need their own pin to pass the gate;
-  replace `0.3.0` with the version you want; from a source checkout, use
+  replace `2.2.0` with the version you want; from a source checkout, use
   `pnpm dsh …` as above):
 
   ```bash
-  dsh plugin --profile web add @rayadesu/dsh-billing@0.3.0 @rayadesu/dsh-llm-billing@0.3.0 @rayadesu/dsh-client-ui-billing@0.3.0
+  dsh plugin --profile web add @rayadesu/dsh-billing@2.2.0 @rayadesu/dsh-llm-billing@2.2.0 @rayadesu/dsh-client-ui-billing@2.2.0
   ```
 
 Manual rows (only when you do not want the bundle):
@@ -162,18 +162,24 @@ commands.
 The two plugin packages declare the DeepSeek Harness packages they build on
 (`@deepseek-ai/cordis`, `@deepseek-ai/dsh-credentials`, `@deepseek-ai/dsh-session`,
 and the client runtime packages) as `peerDependencies` at
-`^0.2.2-rc.5 || ^0.3.0-rc.2`. A dsh profile does not auto-install peers, so
-these are provided by the dsh installation itself through the
-`profiles/node_modules` fallback rather than fetched from the registry — no
-extra packages to install, and no registry token needed on the installing
-machine.
+`^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.2`, and also declare
+`engines.dsh: ">=0.2.2-rc.5"` — the compatibility preflight reads `engines.dsh`
+alone when present, so later dsh upgrades pass without a plugin release. A dsh
+profile does not auto-install peers, so these are provided by the dsh
+installation itself through the `profiles/node_modules` fallback rather than
+fetched from the registry — no extra packages to install, and no registry token
+needed on the installing machine.
 
 That range is not decorative: since dsh 0.3.0 the profile composition runs a
 plugin compatibility preflight that evaluates every `@deepseek-ai/dsh*` peer
 against the running runtime version, and a peer that does not cover it denies
 the row before it ever mounts (`dsh: disabling profile plugin row ...`). A
-plugin pinned to the 0.2.2 line therefore disappears from the app after a dsh
+plugin pinned to an older line therefore disappears from the app after a dsh
 upgrade until its peers widen — which is what this range does.
+
+Since dsh 0.4 (Cordis 4.3) associated service keys use `:` (`remote:billing`);
+the browser half reads that form first and falls back to the older
+`remote.billing` spelling, so one build serves every line the peers admit.
 
 Two of those published client packages import runtime modules their manifests
 list only under `devDependencies` (`dsh-client-store` → `zustand`/`immer`;
