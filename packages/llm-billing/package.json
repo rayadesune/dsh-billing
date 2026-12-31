@@ -3,9 +3,9 @@
   "description": "Standalone DeepSeek account-balance and session-spend provider exposed through the billing Remote",
   "icon": "./icon.svg",
   "engines": {
-    "dsh": ">=0.4.0-rc.2"
+    "dsh": ">=0.4.0-rc.2 <0.5.0-0"
   },
-  "version": "3.0.0",
+  "version": "3.0.1",
   "publishConfig": {
     "access": "public"
   },
@@ -59,7 +59,7 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/cordis": "~4.3.0",
     "@deepseek-ai/dsh-credentials": "^0.4.0-rc.2 || ^0.4.1-alpha.1",
     "@deepseek-ai/dsh-launch-environment": "^0.4.0-rc.2 || ^0.4.1-alpha.1",
     "@deepseek-ai/dsh-llm": "^0.4.0-rc.2 || ^0.4.1-alpha.1",
@@ -73,7 +73,7 @@
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/cordis": "~4.3.0",
     "@deepseek-ai/dsh-credentials": "^0.4.0-rc.2",
     "@deepseek-ai/dsh-launch-environment": "^0.4.0-rc.2",
     "@deepseek-ai/dsh-llm": "^0.4.0-rc.2",

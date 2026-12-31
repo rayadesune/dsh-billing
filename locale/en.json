@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Billing",
-    "description": "View balance, spend (per message, per conversation), and session spend rankings."
+    "description": "Shows DeepSeek account balance, today's and per-session spend, turn cost, and a session-spend ranking in DeepSeek Harness.",
+    "detail": "docs/DETAIL.md"
   }
 }

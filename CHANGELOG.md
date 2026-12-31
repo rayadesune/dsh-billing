@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions: [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] — pending publish
+
+### Documentation and repository conventions
+- Rewrote the three README pairs to the DSH package templates (frontmatter, Summary under 100 words, folded internals, Model Experience, Known Limitations, Dev Note) and kept them concise.
+- Added bilingual plugin detail documents (`docs/DETAIL.md` / `docs/DETAIL.zh.md`), `meta.detail` in the bundle locale files, and eight-language locale metadata for all packages.
+- `README.i18n.yaml` records now use per-heading section hashes; `pnpm run verify-translation-pairing` records and checks the pairs.
+- Bundle manifest now declares `type`, `main`, `exports["."]`, and a Cordis peer; the browser plugin declares its primitives/chat peers and client inject entries; the dsh engine range is capped at `<0.5.0-0`.
+
 ## [3.0.0] — 2027-01-01
 
 ### Changed

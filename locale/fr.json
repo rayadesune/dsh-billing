@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Facturation",
+    "description": "Affiche dans DeepSeek Harness le solde du compte DeepSeek, les dépenses du jour et par session, le coût par tour et un classement des dépenses par session.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,6 +1,43 @@
-# Bilingual-pair consistency record: the git blob hash of each side as of the
-# last confirmed-consistent state. Both languages carry equal authority; after
-# editing either side, bring the other along and re-record both hashes with:
-#   git hash-object README.md README.zh.md
-README.md: 84b6c95345c7770653e69fd9afc004f8770af486
-README.zh.md: 7c6806b25c9f1efe30ef9e7303379b3f228d590b
+# Bilingual-pair consistency record for packages/ui-billing/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/ui-billing/README.md
+/:
+  en: 12aec95908b154e3
+  zh: 9594ede210919662
+/rayadesu-dsh-client-ui-billing:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/rayadesu-dsh-client-ui-billing/summary:
+  en: bb88301c930391b0
+  zh: 37479ed3c0690de4
+/rayadesu-dsh-client-ui-billing/table-of-contents:
+  en: e83bd6d929900960
+  zh: 3224495f971d45ee
+/rayadesu-dsh-client-ui-billing/use-this-package:
+  en: 92f5ef98cfab08ce
+  zh: b0741d70a2fea7a9
+/rayadesu-dsh-client-ui-billing/use-this-package/when-to-choose-it:
+  en: 9bc0f465d573a153
+  zh: 903b98adbd68606d
+/rayadesu-dsh-client-ui-billing/use-this-package/minimal-configuration:
+  en: c86b16f28b7bea39
+  zh: 69c0ac61eb0a674a
+/rayadesu-dsh-client-ui-billing/understand-the-implementation:
+  en: 5aad3988e428d4b4
+  zh: 177dea638db6df88
+/rayadesu-dsh-client-ui-billing/further-exploration:
+  en: 909f181edf28ffc2
+  zh: 9a2ad270eeea98eb
+/rayadesu-dsh-client-ui-billing/model-experience:
+  en: e72954eeb5fc899d
+  zh: de71bf12dec2b06b
+/rayadesu-dsh-client-ui-billing/model-experience//kv-cache-effect:
+  en: 9e08905591479c04
+  zh: 64f83d4d816addfb
+/rayadesu-dsh-client-ui-billing/known-limitations-and-deferred-work:
+  en: a15db92acb741cfb
+  zh: 743bf96e54189c3e
+/rayadesu-dsh-client-ui-billing/known-limitations-and-deferred-work/dev-note:
+  en: f19af0aaafc055c3
+  zh: 3027e11f05a142b8

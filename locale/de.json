@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Abrechnung",
+    "description": "Zeigt in DeepSeek Harness das DeepSeek-Kontoguthaben, die heutigen und Sitzungsausgaben, die Kosten pro Runde und eine Rangliste der Sitzungsausgaben an.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "課金",
+    "description": "DeepSeek Harness に DeepSeek アカウント残高、本日とセッションごとの支出、ターンごとの費用、セッション支出ランキングを表示します。",
+    "detail": "docs/DETAIL.md"
+  }
+}

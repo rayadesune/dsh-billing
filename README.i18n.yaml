@@ -1,6 +1,40 @@
-# Bilingual-pair consistency record: the git blob hash of each side as of the
-# last confirmed-consistent state. Both languages carry equal authority; after
-# editing either side, bring the other along and re-record both hashes with:
-#   git hash-object README.md README.zh.md
-README.md: b93bc5d7dc6338f29d44a247211bbe903c23b853
-README.zh.md: 55665ba93e86019b29f7ade0c90207bc09885f2c
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write README.md
+/:
+  en: c956d61338279149
+  zh: 688413abf2f68a14
+/rayadesu-dsh-billing:
+  en: 035b8c7417bfa2ee
+  zh: 02defbf8367590e7
+/rayadesu-dsh-billing/summary:
+  en: a1d0ef8b6c7343c7
+  zh: 8f26b57ed9261358
+/rayadesu-dsh-billing/table-of-contents:
+  en: e83bd6d929900960
+  zh: 3224495f971d45ee
+/rayadesu-dsh-billing/use-this-package/install-into-a-profile:
+  en: 48d41135c811f8cc
+  zh: 4b99fc7ccd94c1d4
+/rayadesu-dsh-billing/use-this-package/what-you-get:
+  en: 310d23684511e4ff
+  zh: 83ecb0412fa92299
+/rayadesu-dsh-billing/understand-the-implementation:
+  en: 47dd1df7db1f0631
+  zh: 1c98d639b8e31b79
+/rayadesu-dsh-billing/further-exploration:
+  en: 54e4fc2c9cecfb8f
+  zh: 044d0116293ce5d9
+/rayadesu-dsh-billing/model-experience:
+  en: 698db50409e0a325
+  zh: 6dbaea46d0b699fb
+/rayadesu-dsh-billing/model-experience//kv-cache-effect:
+  en: 9e08905591479c04
+  zh: 64f83d4d816addfb
+/rayadesu-dsh-billing/known-limitations-and-deferred-work:
+  en: 4adeb090eec3a179
+  zh: 5f3f6f7c1d6dbb9b
+/rayadesu-dsh-billing/known-limitations-and-deferred-work/dev-note:
+  en: f19af0aaafc055c3
+  zh: 3027e11f05a142b8

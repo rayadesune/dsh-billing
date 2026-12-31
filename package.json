@@ -1,7 +1,7 @@
 {
   "name": "@rayadesu/dsh-billing",
-  "version": "3.0.0",
-  "description": "DeepSeek Harness billing plugin: account balance and this session's billed spend with a session-header badge.",
+  "version": "3.0.1",
+  "description": "DeepSeek Harness billing bundle: account balance, today's and conversation spend, turn cost, and session ranking.",
   "icon": "./icon.svg",
   "license": "MIT",
   "repository": {
@@ -9,9 +9,12 @@
     "url": "git+https://github.com/rayadesune/dsh-billing.git"
   },
   "packageManager": "pnpm@11.7.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
   "engines": {
     "node": "^22.19 || >=24",
-    "dsh": ">=0.4.0-rc.2"
+    "dsh": ">=0.4.0-rc.2 <0.5.0-0"
   },
   "dsh": {
     "bundle": {
@@ -25,17 +28,25 @@
     "typecheck": "tsc -b tsconfig.host.json && tsc -b tsconfig.client.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "verify": "node scripts/normalize-lib-paths.mjs && node scripts/verify-packages.mjs"
+    "verify": "node scripts/normalize-lib-paths.mjs && node scripts/verify-packages.mjs && node scripts/verify-translation-pairing.mjs",
+    "verify-translation-pairing": "node scripts/verify-translation-pairing.mjs"
   },
   "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
     "cordis.patch.yml",
+    "docs",
     "locale/*.json",
     "icon.svg",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
     "README.md",
     "README.zh.md",
     "README.i18n.yaml",
@@ -44,15 +55,18 @@
     "preview-detail.png",
     "LICENSE"
   ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.3.0"
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@rayadesu/dsh-client-ui-billing": "^3.0.0",
-    "@rayadesu/dsh-llm-billing": "^3.0.0"
+    "@rayadesu/dsh-client-ui-billing": "^3.0.1",
+    "@rayadesu/dsh-llm-billing": "^3.0.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/cordis": "~4.3.0",
     "@deepseek-ai/dsh-typert-generator": "^0.4.0-rc.2",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.0",

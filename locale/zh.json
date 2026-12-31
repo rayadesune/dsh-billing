@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "计费",
-    "description": "查看余额，消费（每条消息，每次对话）与会话消费排行。"
+    "description": "在 DeepSeek Harness 中显示 DeepSeek 账号余额、今日与会话花费、每轮开销和会话花费排行。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }

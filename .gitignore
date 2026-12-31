@@ -19,4 +19,6 @@ lib/
 !packages/llm-billing/lib/
 !packages/ui-billing/lib/
 !packages/typert-protocol/lib/
+!lib/
+!lib/**
 *.tsbuildinfo

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Facturación",
+    "description": "Muestra en DeepSeek Harness el saldo de la cuenta DeepSeek, el gasto de hoy y por sesión, el coste por turno y una clasificación de gasto por sesión.",
+    "detail": "docs/DETAIL.md"
+  }
+}
