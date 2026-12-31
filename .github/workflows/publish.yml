@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      verify:
+        description: 'Only verify trusted publisher OIDC exchange (no build/publish)'
+        type: boolean
+        default: false
 
 permissions:
   id-token: write # npm trusted publishing (OIDC)
@@ -21,11 +26,17 @@ jobs:
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+      - name: Verify trusted publisher configuration (OIDC exchange)
+        run: node scripts/verify-trusted-publisher.mjs
+
       - name: Use latest npm CLI (OIDC publish requires >= 11.5.1)
+        if: ${{ !inputs.verify }}
         run: npm install -g npm@^12
-      - run: pnpm install --frozen-lockfile
+      - if: ${{ !inputs.verify }}
+        run: pnpm install --frozen-lockfile
 
       - name: Verify versions match the release tag
+        if: ${{ !inputs.verify }}
         run: |
           node -e '
             const fs = require("fs");
@@ -50,20 +61,29 @@ jobs:
             console.log(`publishing version ${version}`);
           '
 
-      - run: pnpm run lint
-      - run: pnpm run build:host
-      - run: pnpm run typecheck
-      - run: pnpm run build:client
-      - run: pnpm run test
-      - run: pnpm run verify
+      - if: ${{ !inputs.verify }}
+        run: pnpm run lint
+      - if: ${{ !inputs.verify }}
+        run: pnpm run build:host
+      - if: ${{ !inputs.verify }}
+        run: pnpm run typecheck
+      - if: ${{ !inputs.verify }}
+        run: pnpm run build:client
+      - if: ${{ !inputs.verify }}
+        run: pnpm run test
+      - if: ${{ !inputs.verify }}
+        run: pnpm run verify
 
       # Leaf first, then the client plugin, then the bundle package.
       # No NODE_AUTH_TOKEN: npm CLI exchanges the GitHub OIDC token automatically.
       - name: Publish @rayadesu/dsh-llm-billing
+        if: ${{ !inputs.verify }}
         run: npm publish
         working-directory: packages/llm-billing
       - name: Publish @rayadesu/dsh-client-ui-billing
+        if: ${{ !inputs.verify }}
         run: npm publish
         working-directory: packages/ui-billing
       - name: Publish @rayadesu/dsh-billing
+        if: ${{ !inputs.verify }}
         run: npm publish
