@@ -103,10 +103,34 @@ function waitBalanceRetry(ms: number, signal?: AbortSignal): Promise<void> {
   })
 }
 
+/**
+ * Credential for one balance request, carried as request headers. The API-key
+ * path wraps the key as `authorization: Bearer <key>`; the signed-in account
+ * fallback carries what `dsh-deepseek-auth` releases (the account token header
+ * plus its client identity headers), so the transport stays credential-agnostic.
+ */
+export interface DeepSeekBalanceAuth {
+  /** Request headers carrying the credential; `accept` is added by the transport. */
+  readonly headers: Readonly<Record<string, string>>
+  /** Hint appended to the HTTP 401/403 diagnostic; defaults to the API-key hint. */
+  readonly rejectedHint?: string
+  /** Invalidate the credential after the provider rejects it; failures are contained. */
+  reject?(): Promise<void>
+  /** Aborts when the credential's owner withdraws it (account sign-out). */
+  readonly revoked?: AbortSignal
+}
+
+/** Combine the caller's timeout with the credential owner's revocation signal. */
+function effectiveSignal(signal?: AbortSignal, revoked?: AbortSignal): AbortSignal | undefined {
+  if (signal === undefined) return revoked
+  if (revoked === undefined) return signal
+  return AbortSignal.any([signal, revoked])
+}
+
 /** One balance request attempt, REPORTED rather than thrown so the caller decides. */
 async function requestBalanceOnce(
   baseURL: string,
-  apiKey: string,
+  auth: DeepSeekBalanceAuth,
   signal?: AbortSignal,
 ): Promise<BalanceAttempt> {
   let response: Response
@@ -114,7 +138,7 @@ async function requestBalanceOnce(
     response = await fetch(`${baseURL}/user/balance`, {
       method: 'GET',
       headers: {
-        'authorization': `Bearer ${apiKey}`,
+        ...auth.headers,
         'accept': 'application/json',
       },
       ...(signal === undefined ? {} : { signal }),
@@ -148,7 +172,59 @@ async function requestBalanceOnce(
 }
 
 /**
- * Fetch one account-balance snapshot from `{baseURL}/user/balance`.
+ * Fetch one account-balance snapshot from `{baseURL}/user/balance` with the
+ * supplied credential headers.
+ *
+ * Retries the faults that can plausibly clear — a dropped socket, a 429, a 5xx
+ * — up to {@link BALANCE_FETCH_ATTEMPTS} attempts, because the badge polls
+ * every few minutes and one lost packet would otherwise blank the balance
+ * until the next interval. Permanent answers (including a rejected credential)
+ * fail on the first attempt and invalidate the credential when it exposes a
+ * `reject` hook (the account sign-in drops a token the provider refused).
+ * @param baseURL - resolved endpoint base; `/user/balance` is appended.
+ * @param auth - credential headers for this endpoint.
+ * @param signal - optional cancellation.
+ * @returns the validated balance snapshot.
+ * @throws {@link LlmError} for transport, HTTP, or malformed-response failures.
+ */
+export async function fetchDeepSeekBalanceWithAuth(
+  baseURL: string,
+  auth: DeepSeekBalanceAuth,
+  signal?: AbortSignal,
+): Promise<DeepSeekBalance> {
+  const activeSignal = effectiveSignal(signal, auth.revoked)
+  for (let attempt = 1; ; attempt += 1) {
+    const outcome = await requestBalanceOnce(baseURL, auth, activeSignal)
+    if (outcome.ok) return outcome.value
+    const exhausted = attempt >= BALANCE_FETCH_ATTEMPTS
+    const aborted = activeSignal?.aborted === true
+    if (!exhausted && !aborted && isRetryableStatus(outcome.status)) {
+      await waitBalanceRetry(BALANCE_RETRY_BASE_MS * 2 ** (attempt - 1), activeSignal)
+      continue
+    }
+    // A rejected credential is the one failure a user can act on, and retrying
+    // never fixes it: name what to check, not just the status code.
+    if (outcome.status === 401 || outcome.status === 403) {
+      if (auth.reject !== undefined) {
+        try {
+          await auth.reject()
+        } catch {
+          // The rejection still reports the provider's refusal.
+        }
+      }
+      throw new LlmError(
+        `DeepSeek balance request was rejected (HTTP ${outcome.status}) — ${auth.rejectedHint ?? `the API key in effect for ${baseURL} is missing or unauthorized (check DEEPSEEK_API_KEY)`}`,
+        httpErrorCode(outcome.status),
+        { status: outcome.status },
+      )
+    }
+    throw outcome.error
+  }
+}
+
+/**
+ * Fetch one account-balance snapshot from `{baseURL}/user/balance` with an API
+ * key bearer token.
  *
  * Retries the faults that can plausibly clear — a dropped socket, a 429, a 5xx
  * — up to {@link BALANCE_FETCH_ATTEMPTS} attempts, because the badge polls
@@ -166,26 +242,11 @@ export async function fetchDeepSeekBalance(
   apiKey: string,
   signal?: AbortSignal,
 ): Promise<DeepSeekBalance> {
-  for (let attempt = 1; ; attempt += 1) {
-    const outcome = await requestBalanceOnce(baseURL, apiKey, signal)
-    if (outcome.ok) return outcome.value
-    const exhausted = attempt >= BALANCE_FETCH_ATTEMPTS
-    const aborted = signal?.aborted === true
-    if (!exhausted && !aborted && isRetryableStatus(outcome.status)) {
-      await waitBalanceRetry(BALANCE_RETRY_BASE_MS * 2 ** (attempt - 1), signal)
-      continue
-    }
-    // A rejected credential is the one failure a user can act on, and retrying
-    // never fixes it: name what to check, not just the status code.
-    if (outcome.status === 401 || outcome.status === 403) {
-      throw new LlmError(
-        `DeepSeek balance request was rejected (HTTP ${outcome.status}) — the API key in effect for ${baseURL} is missing or unauthorized (check DEEPSEEK_API_KEY)`,
-        httpErrorCode(outcome.status),
-        { status: outcome.status },
-      )
-    }
-    throw outcome.error
-  }
+  return fetchDeepSeekBalanceWithAuth(
+    baseURL,
+    { headers: { 'authorization': `Bearer ${apiKey}` } },
+    signal,
+  )
 }
 
 /** Thunks the plugin binds to its own resolution and history access. */

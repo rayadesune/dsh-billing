@@ -23,7 +23,8 @@
 import type { Context } from '@deepseek-ai/cordis';
 import z from '@deepseek-ai/schemastery';
 import type { BillingConfig } from './billing.ts';
-export { DeepSeekBalanceGateway, fetchDeepSeekBalance, parseDeepSeekBalance } from './balance.ts';
+export { DeepSeekBalanceGateway, fetchDeepSeekBalance, fetchDeepSeekBalanceWithAuth, parseDeepSeekBalance } from './balance.ts';
+export type { DeepSeekBalanceAuth } from './balance.ts';
 export { addEventContribution, applyBillingEvent, beijingDayKey, BillingFolder, computeSessionSpend, computeSessionTurnSpends, computeTodaySpend, computeTurnSpend, DEFAULT_MODEL_PRICING, DEFAULT_PEAK_HOURS, emptyBillingFoldState, emptyTodaySpend, FLASH_SERIES_RATE_CHANGE_AT, forkBoundaryOf, isPeak, isSeededSession, mergeTodaySpend, negateSpend, priceEvent, priceUsage, resolveBilling, SessionSpendCache, SessionTurnSpendFolder, setUnpricedReporter, SpendAccumulator, subtractSpend, V4_PRO_ROUTE_SWITCH_AT, } from './billing.ts';
 export type { BillingConfig, BillingConfigModel, BillingEventContribution, BillingFoldSample, BillingFoldState, DeepSeekModelPricing, DeepSeekRateRevision, DeepSeekTokenPrice, PeakHourWindow, ResolvedBilling, } from './billing.ts';
 export type * from './types.ts';
@@ -45,7 +46,10 @@ export interface BillingModel {
  * Plugin config. Every field is optional: the API key resolves per call from
  * {@link Config.apiKeyEnv} (credentials seam, then environment), the endpoint
  * falls back to `$DEEPSEEK_BASE_URL` then the public API, and the pricing
- * table and peak-hour windows fall back to the published DeepSeek rates.
+ * table and peak-hour windows fall back to the published DeepSeek rates. When
+ * no API key resolves, the balance read falls back to the signed-in DeepSeek
+ * account's credential (the `deepseekAuth` service composed on dsh 0.3+), so
+ * an account-only profile still shows the balance.
  */
 export interface Config {
     /** Credential reference (environment-variable name); defaults to `DEEPSEEK_API_KEY`. */

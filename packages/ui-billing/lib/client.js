@@ -19285,7 +19285,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 258,
+						"line": 319,
 						"column": 3
 					}
 				},
@@ -19432,7 +19432,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 312,
+						"line": 373,
 						"column": 3
 					}
 				},
@@ -19568,7 +19568,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 269,
+						"line": 330,
 						"column": 3
 					}
 				},
@@ -19625,7 +19625,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 337,
+						"line": 398,
 						"column": 3
 					}
 				},
@@ -19709,7 +19709,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 297,
+						"line": 358,
 						"column": 3
 					}
 				},
@@ -19852,7 +19852,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 282,
+						"line": 343,
 						"column": 3
 					}
 				},
@@ -19910,7 +19910,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					},
 					sourceLocation: {
 						"file": "packages/llm-billing/src/balance.ts",
-						"line": 325,
+						"line": 386,
 						"column": 3
 					}
 				}
@@ -20180,7 +20180,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		* @module @rayadesu/dsh-client-ui-billing/version
 		*/
 		/** The installed plugin version, e.g. `0.3.10`; `dev` when nothing stamped one. */
-		const PLUGIN_VERSION = "2.2.0";
+		const PLUGIN_VERSION = "2.2.1";
 		//#endregion
 		//#region \0dsh-css:BalanceBadge.module.css.mjs
 		const css$2 = ".q-1cVW_root{position:relative}.q-1cVW_trigger{background:var(--dsw-alias-fill-l2);min-height:32px;color:var(--dsw-alias-label-secondary);cursor:pointer;border:0;border-radius:8px;align-items:center;gap:4px;padding:4px 8px;display:inline-flex}.q-1cVW_trigger:hover,.q-1cVW_trigger:focus-visible{color:var(--dsw-alias-label-primary)}.q-1cVW_trigger svg{transition:transform .12s}.q-1cVW_chevronOpen{transform:rotate(180deg)}.q-1cVW_triggerLines{text-align:left;flex-direction:column;align-items:flex-start;gap:0;display:flex}.q-1cVW_linePrimary{font-variant-numeric:tabular-nums;font-size:12px;line-height:16px}.q-1cVW_lineSecondary{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:15px}.q-1cVW_unavailable{color:var(--dsw-alias-label-tertiary)}.q-1cVW_inlineIcon{color:var(--dsw-alias-label-tertiary);flex:none}.q-1cVW_spinning{color:var(--dsw-alias-label-tertiary);flex:none;animation:.8s linear infinite q-1cVW_spin}@keyframes q-1cVW_spin{to{transform:rotate(360deg)}}.q-1cVW_panel{--billing-type-1-size:11px;--billing-type-1-line:16px;--billing-type-1-tone:var(--dsw-alias-label-tertiary);--billing-type-2-size:12px;--billing-type-2-line:18px;--billing-type-2-tone:var(--dsw-alias-label-secondary);--billing-type-3-size:13px;--billing-type-3-line:18px;--billing-type-3-tone:var(--dsw-alias-label-primary);z-index:100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-specific-menu);width:336px;max-width:min(360px,100vw - 32px);backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-shadow-lv3);border-radius:12px;flex-direction:column;gap:2px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0}.q-1cVW_amountRow{border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.q-1cVW_amountLabel{color:var(--billing-type-3-tone);font-size:var(--billing-type-3-size);line-height:var(--billing-type-3-line);font-variant-numeric:tabular-nums}.q-1cVW_amountRow>.q-1cVW_amountLabel{font-size:15px;line-height:22px}.q-1cVW_todayHit,.q-1cVW_amountToday{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;margin-left:5px}.q-1cVW_spendRow{border-top:1px solid var(--dsw-alias-border-l2);border-radius:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 6px;display:flex}.q-1cVW_dayBucketRow{align-items:center;padding:2px 8px;display:flex}.q-1cVW_dayBucketRow:last-child{padding-bottom:6px}.q-1cVW_costBreakdown{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums}.q-1cVW_amountActions{align-items:center;gap:2px;display:inline-flex}.q-1cVW_infoButton,.q-1cVW_refreshButton{width:24px;height:24px;color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;border-radius:6px;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}.q-1cVW_infoButton:hover,.q-1cVW_infoButton:focus-visible,.q-1cVW_refreshButton:hover,.q-1cVW_refreshButton:focus-visible{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-fill-l2)}.q-1cVW_hint{flex-direction:column;gap:6px;display:flex}.q-1cVW_hintLine{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.q-1cVW_hintVersion{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:16px}.q-1cVW_ranking{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:0;margin-top:5px;padding-top:2px;display:flex}.q-1cVW_rankingTitle{color:var(--billing-type-2-tone);font-size:var(--billing-type-2-size);line-height:var(--billing-type-2-line);padding:6px 8px 2px}.q-1cVW_rankingRow{border-radius:8px;align-items:baseline;gap:0;min-width:0;padding:3px 8px;display:flex}.q-1cVW_rankingRow:hover{background:var(--dsw-alias-fill-l2)}.q-1cVW_rankingIndex{width:16px;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-align:right;flex:none}.q-1cVW_rankingDot{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;white-space:pre;flex:none}.q-1cVW_rankingName{min-width:0;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.q-1cVW_rankingAmount{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;flex:none;margin-left:8px}.q-1cVW_rankingMore{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);padding:2px 8px 4px}";
@@ -21468,8 +21468,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			"notice.unpriced": "未计价用量：{models}（无匹配费率）",
 			"stat.untitled": "未命名",
 			"state.unavailable": "额度不可用",
-			"notice.unavailable": "额度不可用，请检查 API key",
-			"notice.none": "该 API key 当前没有可用余额",
+			"notice.unavailable": "额度不可用，请检查 API key 或登录账号",
+			"notice.none": "当前账号没有可用余额",
 			"action.refresh": "刷新",
 			"info.aria": "花费说明",
 			"info.hint": "估算：仅 DeepSeek 与 MiMo 模型，按每条消息自身时刻的峰谷官方单价计价（高峰：工作日 9:00–12:00、14:00–18:00）。\nAPI 剩余金额后的数字为今日消费：今日首次查询余额 − 当前余额 + 今日充值（充值按 10 元步进识别）。\n会话花费为主会话自身；子代理会话在后单列，今日排行合并计入。\nv{version}",
@@ -21503,8 +21503,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			"notice.unpriced": "Unpriced usage: {models} (no rate matched)",
 			"stat.untitled": "Untitled",
 			"state.unavailable": "Balance unavailable",
-			"notice.unavailable": "Balance unavailable — check the API key",
-			"notice.none": "No spendable balance on this API key",
+			"notice.unavailable": "Balance unavailable — sign in or add key",
+			"notice.none": "No spendable balance on this account",
 			"action.refresh": "Refresh",
 			"info.aria": "About this spend",
 			"info.hint": "Estimate: DeepSeek and MiMo models only, each message priced at the official peak/off-peak rate of its own time (peak: weekdays 09:00–12:00, 14:00–18:00).\nThe figure after the API balance is today's consumption: the day's first queried balance minus the current one, plus today's top-ups (identified in ¥10 steps).\nA conversation's amount is its own spend; its subagents are listed after it, while the today ranking merges them in.\nv{version}",

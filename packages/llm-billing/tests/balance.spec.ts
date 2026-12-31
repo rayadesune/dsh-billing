@@ -9,7 +9,7 @@ import { SessionPersistenceRevision } from '@deepseek-ai/dsh-session-persistence
 import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DeepSeekBalanceGateway, fetchDeepSeekBalance, parseDeepSeekBalance } from '../src/balance.ts'
+import { DeepSeekBalanceGateway, fetchDeepSeekBalance, fetchDeepSeekBalanceWithAuth, parseDeepSeekBalance } from '../src/balance.ts'
 import { apply as applyBilling } from '../src/index.ts'
 import type { DeepSeekBalance } from '../src/types.ts'
 import type { ScannerPersistenceHandle, SessionHeaderSlice } from '../src/today-spend.ts'
@@ -259,6 +259,124 @@ describe('apply / balance cache', () => {
     await gateway.getBalance(true)
     expect(spy).toHaveBeenCalledTimes(3)
     await ctx.fiber.dispose()
+  })
+})
+
+describe('apply / balance account fallback', () => {
+  /** Provide a service absent from the 0.2.2 build-line context typings. */
+  function provideService(ctx: Context, key: string, service: unknown): void {
+    (ctx as unknown as { provide(name: string, value: unknown): void }).provide(key, service)
+  }
+
+  it('uses the signed-in account credential when no API key is configured', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, VALID_WIRE))
+    const authorize = vi.fn(async () => ({
+      kind: 'account',
+      endpoint: 'https://api.deepseek.com/user/balance',
+      headers: { 'x-dsh-auth-token': 'account-token', 'x-dsh-version': '0.4.0-rc.2' },
+    }))
+    const ctx = new Context()
+    ctx.provide('credentials', { resolve: async () => undefined } as never)
+    provideService(ctx, 'deepseekAuth', { authorize })
+    applyBilling(ctx, {})
+    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
+    await expect(gateway.getBalance()).resolves.toEqual(VALID_PUBLIC)
+    expect(authorize).toHaveBeenCalledWith(
+      {
+        consumer: 'llm-billing',
+        accepts: ['account'],
+        billing: 'account',
+        destination: { url: 'https://api.deepseek.com/user/balance' },
+        connections: { account: { baseURL: 'https://api.deepseek.com' } },
+      },
+      expect.any(AbortSignal), // oxlint-disable-line typescript/no-unsafe-assignment
+    )
+    expect(spy).toHaveBeenCalledWith(
+      'https://api.deepseek.com/user/balance',
+      expect.objectContaining({
+        method: 'GET',
+        headers: expect.objectContaining({ 'x-dsh-auth-token': 'account-token' }), // oxlint-disable-line typescript/no-unsafe-assignment
+      }),
+    )
+    await ctx.fiber.dispose()
+  })
+
+  it('prefers the API key when one is configured even if an account is signed in', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, VALID_WIRE))
+    const authorize = vi.fn(async () => ({ headers: { 'x-dsh-auth-token': 'account-token' } }))
+    const ctx = new Context()
+    ctx.provide('credentials', { resolve: async () => ({ value: 'manual-key' }) } as never)
+    provideService(ctx, 'deepseekAuth', { authorize })
+    applyBilling(ctx, {})
+    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
+    await expect(gateway.getBalance()).resolves.toEqual(VALID_PUBLIC)
+    expect(authorize).not.toHaveBeenCalled()
+    expect(spy).toHaveBeenCalledWith(
+      'https://api.deepseek.com/user/balance',
+      expect.objectContaining({
+        headers: expect.objectContaining({ authorization: 'Bearer manual-key' }), // oxlint-disable-line typescript/no-unsafe-assignment
+      }),
+    )
+    await ctx.fiber.dispose()
+  })
+
+  it('falls back to the raw account service when deepseekAuth is not composed', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, VALID_WIRE))
+    const resolveRequestCredential = vi.fn(async () => ({
+      headers: { 'x-dsh-auth-token': 'direct-token' },
+    }))
+    const ctx = new Context()
+    ctx.provide('credentials', { resolve: async () => undefined } as never)
+    provideService(ctx, 'deepseekAccount', { resolveRequestCredential })
+    applyBilling(ctx, {})
+    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
+    await expect(gateway.getBalance()).resolves.toEqual(VALID_PUBLIC)
+    expect(resolveRequestCredential).toHaveBeenCalledWith('https://api.deepseek.com/user/balance')
+    await ctx.fiber.dispose()
+  })
+
+  it('invalidates the account credential after HTTP 401 and names the account hint', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(401, {}))
+    const reject = vi.fn(async () => {})
+    const authorize = vi.fn(async () => ({ headers: { 'x-dsh-auth-token': 'expired-token' }, reject }))
+    const ctx = new Context()
+    ctx.provide('credentials', { resolve: async () => undefined } as never)
+    provideService(ctx, 'deepseekAuth', { authorize })
+    applyBilling(ctx, {})
+    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
+    await expect(gateway.getBalance()).rejects.toMatchObject({
+      code: 'AUTH',
+      message: expect.stringContaining('sign in'), // oxlint-disable-line typescript/no-unsafe-assignment
+    })
+    expect(reject).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledTimes(1)
+    await ctx.fiber.dispose()
+  })
+
+  it('reports a missing credential when neither an API key nor an account is available', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch')
+    const authorize = vi.fn(async () => undefined)
+    const ctx = new Context()
+    ctx.provide('credentials', { resolve: async () => undefined } as never)
+    provideService(ctx, 'deepseekAuth', { authorize })
+    applyBilling(ctx, {})
+    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
+    await expect(gateway.getBalance()).rejects.toMatchObject({ code: 'MISSING_CREDENTIAL' })
+    expect(spy).not.toHaveBeenCalled()
+    await ctx.fiber.dispose()
+  })
+
+  it('passes arbitrary credential headers and rejects on 403 through fetchDeepSeekBalanceWithAuth', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(403, {}))
+    const reject = vi.fn(async () => {})
+    await expect(fetchDeepSeekBalanceWithAuth(
+      'https://api.deepseek.com',
+      { headers: { 'x-dsh-auth-token': 'token' }, rejectedHint: 'the signed-in account was rejected', reject },
+    )).rejects.toMatchObject({
+      code: 'AUTH',
+      message: expect.stringContaining('the signed-in account was rejected'), // oxlint-disable-line typescript/no-unsafe-assignment
+    })
+    expect(reject).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -22,7 +22,41 @@ export declare const BALANCE_FETCH_ATTEMPTS = 3;
 /** The first retry's delay in milliseconds; doubled for each further attempt. */
 export declare const BALANCE_RETRY_BASE_MS = 150;
 /**
- * Fetch one account-balance snapshot from `{baseURL}/user/balance`.
+ * Credential for one balance request, carried as request headers. The API-key
+ * path wraps the key as `authorization: Bearer <key>`; the signed-in account
+ * fallback carries what `dsh-deepseek-auth` releases (the account token header
+ * plus its client identity headers), so the transport stays credential-agnostic.
+ */
+export interface DeepSeekBalanceAuth {
+    /** Request headers carrying the credential; `accept` is added by the transport. */
+    readonly headers: Readonly<Record<string, string>>;
+    /** Hint appended to the HTTP 401/403 diagnostic; defaults to the API-key hint. */
+    readonly rejectedHint?: string;
+    /** Invalidate the credential after the provider rejects it; failures are contained. */
+    reject?(): Promise<void>;
+    /** Aborts when the credential's owner withdraws it (account sign-out). */
+    readonly revoked?: AbortSignal;
+}
+/**
+ * Fetch one account-balance snapshot from `{baseURL}/user/balance` with the
+ * supplied credential headers.
+ *
+ * Retries the faults that can plausibly clear — a dropped socket, a 429, a 5xx
+ * — up to {@link BALANCE_FETCH_ATTEMPTS} attempts, because the badge polls
+ * every few minutes and one lost packet would otherwise blank the balance
+ * until the next interval. Permanent answers (including a rejected credential)
+ * fail on the first attempt and invalidate the credential when it exposes a
+ * `reject` hook (the account sign-in drops a token the provider refused).
+ * @param baseURL - resolved endpoint base; `/user/balance` is appended.
+ * @param auth - credential headers for this endpoint.
+ * @param signal - optional cancellation.
+ * @returns the validated balance snapshot.
+ * @throws {@link LlmError} for transport, HTTP, or malformed-response failures.
+ */
+export declare function fetchDeepSeekBalanceWithAuth(baseURL: string, auth: DeepSeekBalanceAuth, signal?: AbortSignal): Promise<DeepSeekBalance>;
+/**
+ * Fetch one account-balance snapshot from `{baseURL}/user/balance` with an API
+ * key bearer token.
  *
  * Retries the faults that can plausibly clear — a dropped socket, a 429, a 5xx
  * — up to {@link BALANCE_FETCH_ATTEMPTS} attempts, because the badge polls

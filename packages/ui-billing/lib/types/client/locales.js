@@ -78,15 +78,16 @@ export const zh = {
     'state.unavailable': '额度不可用',
     // The panel's failure row: a SHORT statement of what to do, not the Remote's
     // transport text. That message is English prose naming HTTP statuses and the
-    // credential seam (`check DEEPSEEK_API_KEY`), which reads as noise in a
-    // 336px panel; the one thing a reader can act on is checking that key, so the
-    // card says exactly that. The verbatim message stays on the chip's own
-    // accessible name and in the host log.
-    'notice.unavailable': '额度不可用，请检查 API key',
+    // credential seams (`check DEEPSEEK_API_KEY` / `sign in again`), which reads
+    // as noise in a 336px panel; the things a reader can act on are the API key
+    // and the signed-in DeepSeek account (the host falls back to the account
+    // credential when no API key resolves), so the card names both. The verbatim
+    // message stays on the chip's own accessible name and in the host log.
+    'notice.unavailable': '额度不可用，请检查 API key 或登录账号',
     // The OTHER unavailable: the API answered, so nothing is broken, but it names
     // no spendable balance (`is_available: false` / no line). It needs no error
     // text and no alarm tone — merely why the headline above reads `—`.
-    'notice.none': '该 API key 当前没有可用余额',
+    'notice.none': '当前账号没有可用余额',
     'action.refresh': '刷新',
     'info.aria': '花费说明',
     // The hint rides a DSH `HoverCard`, which renders each `\n`-separated line as
@@ -154,11 +155,12 @@ export const en = {
     'stat.untitled': 'Untitled',
     'state.unavailable': 'Balance unavailable',
     // The panel's failure row (see the Chinese dictionary): the short actionable
-    // sentence, not the Remote's own English transport message.
-    'notice.unavailable': 'Balance unavailable — check the API key',
+    // sentence, not the Remote's own English transport message. Kept <= 40
+    // characters like its Chinese counterpart.
+    'notice.unavailable': 'Balance unavailable — sign in or add key',
     // The other unavailable (see the Chinese dictionary): the API answered but
     // names no spendable balance, so the row only explains the `—` above it.
-    'notice.none': 'No spendable balance on this API key',
+    'notice.none': 'No spendable balance on this account',
     'action.refresh': 'Refresh',
     'info.aria': 'About this spend',
     // Keep the hint short (see the Chinese dictionary note): the card is 300px

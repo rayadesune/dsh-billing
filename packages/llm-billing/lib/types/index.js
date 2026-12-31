@@ -24,11 +24,11 @@ import z from '@deepseek-ai/schemastery';
 import { INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm';
 import { credentialRef } from '@deepseek-ai/dsh-credentials';
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment';
-import { DeepSeekBalanceGateway, fetchDeepSeekBalance } from "./balance.js";
+import { DeepSeekBalanceGateway, fetchDeepSeekBalanceWithAuth } from "./balance.js";
 import { beijingDayKey, computeTurnSpend, DEFAULT_MODEL_PRICING, DEFAULT_PEAK_HOURS, forkBoundaryOf, resolveBilling, SessionSpendCache, SessionTurnSpendFolder, setUnpricedReporter, } from "./billing.js";
 import { billingTodaySpendDefinition } from "./projection.js";
 import { delegatedSpendOf, isSubagentSession, liveSessionEvents, persistenceInspect, TodaySpendCache, TodaySpendScanner } from "./today-spend.js";
-export { DeepSeekBalanceGateway, fetchDeepSeekBalance, parseDeepSeekBalance } from "./balance.js";
+export { DeepSeekBalanceGateway, fetchDeepSeekBalance, fetchDeepSeekBalanceWithAuth, parseDeepSeekBalance } from "./balance.js";
 export { addEventContribution, applyBillingEvent, beijingDayKey, BillingFolder, computeSessionSpend, computeSessionTurnSpends, computeTodaySpend, computeTurnSpend, DEFAULT_MODEL_PRICING, DEFAULT_PEAK_HOURS, emptyBillingFoldState, emptyTodaySpend, FLASH_SERIES_RATE_CHANGE_AT, forkBoundaryOf, isPeak, isSeededSession, mergeTodaySpend, negateSpend, priceEvent, priceUsage, resolveBilling, SessionSpendCache, SessionTurnSpendFolder, setUnpricedReporter, SpendAccumulator, subtractSpend, V4_PRO_ROUTE_SWITCH_AT, } from "./billing.js";
 export { BILLING_UNIT_KEY, billingTodaySpendDefinition, foldBillingUnit, foldOwnBilling } from "./projection.js";
 export { delegatedSpendOf, foldSessionTitle, isCliSession, isSubagentSession, liveSessionEvents, persistenceInspect, persistenceListSnapshots, rollUpSubagentSpend, TodaySpendCache, TodaySpendScanner, topLevelSessionOf, } from "./today-spend.js";
@@ -209,6 +209,67 @@ async function resolveApiKey(ctx, apiKeyRef) {
     }
     throw new LlmError(`llm-billing: no API key; store ${apiKeyRef} through the credentials service or export it`, 'MISSING_CREDENTIAL');
 }
+/** Optional-service read by string key for services absent from older contexts. */
+function readOptionalService(ctx, key) {
+    return ctx.get(key);
+}
+/** The diagnostic used when `/user/balance` rejects the signed-in account. */
+const ACCOUNT_REJECTED_HINT = 'the signed-in DeepSeek account is missing or was rejected (sign in again, or set DEEPSEEK_API_KEY)';
+/** Wrap one account credential in the transport's credential shape. */
+function accountAuthOf(credential) {
+    return {
+        headers: credential.headers,
+        rejectedHint: ACCOUNT_REJECTED_HINT,
+        ...(credential.reject === undefined ? {} : { reject: credential.reject }),
+        ...(credential.revoked === undefined ? {} : { revoked: credential.revoked }),
+    };
+}
+/**
+ * Resolve the signed-in DeepSeek account's credential for the balance endpoint.
+ * `deepseekAuth.authorize` is the same path the account model route uses
+ * (`billing: 'account'`, the account deployment at the configured base URL);
+ * when only the raw account service is mounted, its host-only
+ * `resolveRequestCredential` serves the same purpose.
+ * @returns the credential headers, or undefined when no account is signed in.
+ * @throws {@link LlmError} with code `TRANSPORT` when the account service fails
+ *   to release a credential (it was mounted and reported an error).
+ */
+async function resolveAccountAuthorization(ctx, baseURL, endpoint, signal) {
+    const auth = readOptionalService(ctx, 'deepseekAuth');
+    if (auth !== undefined && typeof auth.authorize === 'function') {
+        let authorization;
+        try {
+            authorization = await auth.authorize({
+                consumer: name,
+                accepts: ['account'],
+                billing: 'account',
+                destination: { url: endpoint },
+                connections: { account: { baseURL } },
+            }, signal);
+        }
+        catch (error) {
+            throw LlmError.fromFailure({
+                message: 'llm-billing: DeepSeek account credential lookup failed',
+                code: 'TRANSPORT',
+            }, { cause: error });
+        }
+        return authorization === undefined ? undefined : accountAuthOf(authorization);
+    }
+    const account = readOptionalService(ctx, 'deepseekAccount');
+    if (account === undefined || typeof account.resolveRequestCredential !== 'function')
+        return undefined;
+    let credential;
+    try {
+        credential = await account.resolveRequestCredential(endpoint);
+    }
+    catch (error) {
+        throw LlmError.fromFailure({
+            message: 'llm-billing: DeepSeek account credential lookup failed',
+            code: 'TRANSPORT',
+        }, { cause: error });
+    }
+    return credential === undefined ? undefined : accountAuthOf(credential);
+}
 /**
  * Per-session incremental spend loader over {@link SessionSpendCache}: a
  * session log is append-only and chronological (the same assumption the
@@ -336,12 +397,14 @@ function createTurnSpendsFetcher(ctx, facts) {
 }
 /**
  * Balance loader with a short host-side TTL and a hard request timeout: the
- * credential resolves per call, a fresh snapshot is reused for
- * {@link BALANCE_CACHE_MS} (so several badge mounts and several browsers share
- * one `/user/balance` call), concurrent misses coalesce, and `force` bypasses
- * the TTL for the manual refresh. A hung endpoint aborts after
- * {@link BALANCE_TIMEOUT_MS} instead of holding the badge's fetch forever.
- * @param ctx - plugin context carrying the credential seam.
+ * credential resolves per call — the configured API key first, and when no
+ * API key resolves, the signed-in DeepSeek account's credential (dsh 0.3+
+ * `deepseekAuth`) — a fresh snapshot is reused for {@link BALANCE_CACHE_MS}
+ * (so several badge mounts and several browsers share one `/user/balance`
+ * call), concurrent misses coalesce, and `force` bypasses the TTL for the
+ * manual refresh. A hung endpoint aborts after {@link BALANCE_TIMEOUT_MS}
+ * instead of holding the badge's fetch forever.
+ * @param ctx - plugin context carrying the credential/account seams.
  * @param facts - resolved endpoint and credential facts.
  * @returns the balance loader.
  */
@@ -355,8 +418,25 @@ function createBalanceFetcher(ctx, facts) {
             return inflight;
         const run = (async () => {
             try {
-                const apiKey = await resolveApiKey(ctx, facts.apiKeyRef);
-                const value = await fetchDeepSeekBalance(facts.baseURL(), apiKey, AbortSignal.timeout(BALANCE_TIMEOUT_MS));
+                const baseURL = facts.baseURL();
+                const timeout = AbortSignal.timeout(BALANCE_TIMEOUT_MS);
+                let auth;
+                try {
+                    const apiKey = await resolveApiKey(ctx, facts.apiKeyRef);
+                    auth = { headers: { authorization: `Bearer ${apiKey}` } };
+                }
+                catch (error) {
+                    // Only a missing API key falls back to the signed-in account; a
+                    // lookup failure or an unusable key keeps its own diagnosis.
+                    if (!(error instanceof LlmError) || error.code !== 'MISSING_CREDENTIAL')
+                        throw error;
+                    const accountAuth = await resolveAccountAuthorization(ctx, baseURL, `${baseURL}/user/balance`, timeout);
+                    if (accountAuth === undefined) {
+                        throw new LlmError(`llm-billing: no API key (${facts.apiKeyRef}) and no signed-in DeepSeek account; store the key or sign in to DeepSeek`, 'MISSING_CREDENTIAL');
+                    }
+                    auth = accountAuth;
+                }
+                const value = await fetchDeepSeekBalanceWithAuth(baseURL, auth, timeout);
                 cached = { at: Date.now(), value };
                 return value;
             }

@@ -6,7 +6,7 @@ Standalone host plugin that turns the DeepSeek account balance and per-session s
 
 ## Install
 
-Add the plugin to a composition (a `cordis.yml` row) and give it a credential. It resolves the API key from the credential seam (or the environment variable named by `apiKeyEnv`) and the endpoint from `baseURL`, then `$DEEPSEEK_BASE_URL`, then the public API.
+Add the plugin to a composition (a `cordis.yml` row) and give it a credential. It resolves the API key from the credential seam (or the environment variable named by `apiKeyEnv`) and the endpoint from `baseURL`, then `$DEEPSEEK_BASE_URL`, then the public API. When no API key resolves, the balance read falls back to the signed-in DeepSeek account's credential (the `deepseekAuth` service composed on dsh 0.3+; a rejected account token is invalidated through the account service), so an account-only profile still shows the balance.
 
 ```yaml
 - id: llm-billing
@@ -59,7 +59,7 @@ The projection-cache reader likewise targets the current seam: `cachedSnapshot(h
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `apiKeyEnv` | `DEEPSEEK_API_KEY` | Credential-reference (environment-variable) name resolved per call. |
+| `apiKeyEnv` | `DEEPSEEK_API_KEY` | Credential-reference (environment-variable) name resolved per call; when no key resolves, the balance read falls back to the signed-in DeepSeek account (dsh 0.3+). |
 | `baseURL` | `$DEEPSEEK_BASE_URL` then `https://api.deepseek.com` | Endpoint base; `/user/balance` is appended. |
 | `models` | V4.1 Flash (`deepseek-flash`) + V4 Flash + V4 Pro + V4 Flash Vision Exp + MiMo-V2.5/V2.6 series | Advisory display rows, in presentation order; they mirror DSH's `llm-deepseek` catalog (plus the retired `deepseek-v4.1-flash-expires-on-0910` preview id, kept for readable historical labels). |
 | `billing.peakHours` | 09:00–12:00, 14:00–18:00 (Beijing, weekdays) | Peak-hour windows, applied weekdays (Mon–Fri) only; weekends and all other hours are off-peak. |

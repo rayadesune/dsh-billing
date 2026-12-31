@@ -3,6 +3,26 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions: [Semantic Versioning](https://semver.org/).
 
+## [2.2.1] — 2027-01-01
+
+### Added
+- **Balance falls back to the signed-in DeepSeek account when no API key is
+  configured.** The balance read still prefers the configured API key
+  (`apiKeyEnv`, default `DEEPSEEK_API_KEY`); when no key resolves it releases
+  the signed-in account credential through `ctx.deepseekAuth.authorize`
+  (`accepts: ['account']`, `billing: 'account'`, destination
+  `${baseURL}/user/balance`, dsh 0.3+), or
+  `ctx.deepseekAccount.resolveRequestCredential` when only the account service
+  is mounted. Account requests carry the account token and client-identity
+  headers instead of `Authorization: Bearer`; a 401/403 invalidates that
+  credential through the account service, and sign-out revokes in-flight
+  requests. On 0.2.2, where neither service exists, behavior is unchanged
+  (missing API key still fails with `MISSING_CREDENTIAL`).
+
+### Changed
+- The detail panel's failure row now tells the reader to check the API key or
+  sign in, and its no-balance row says "account" instead of "API key".
+
 ## [2.2.0] — 2026-12-31
 
 ### Changed

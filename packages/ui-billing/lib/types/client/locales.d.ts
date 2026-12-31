@@ -26,8 +26,8 @@ export declare const zh: {
     readonly 'notice.unpriced': "未计价用量：{models}（无匹配费率）";
     readonly 'stat.untitled': "未命名";
     readonly 'state.unavailable': "额度不可用";
-    readonly 'notice.unavailable': "额度不可用，请检查 API key";
-    readonly 'notice.none': "该 API key 当前没有可用余额";
+    readonly 'notice.unavailable': "额度不可用，请检查 API key 或登录账号";
+    readonly 'notice.none': "当前账号没有可用余额";
     readonly 'action.refresh': "刷新";
     readonly 'info.aria': "花费说明";
     readonly 'info.hint': "估算：仅 DeepSeek 与 MiMo 模型，按每条消息自身时刻的峰谷官方单价计价（高峰：工作日 9:00–12:00、14:00–18:00）。\nAPI 剩余金额后的数字为今日消费：今日首次查询余额 − 当前余额 + 今日充值（充值按 10 元步进识别）。\n会话花费为主会话自身；子代理会话在后单列，今日排行合并计入。\nv{version}";
