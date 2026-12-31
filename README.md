@@ -113,11 +113,11 @@ latest version right after a publish:
 - Or, within the 24-hour window, install with explicitly pinned versions (an
   explicit pin bypasses the age gate; pin all three names — the bundle's two
   plugin packages install transitively and need their own pin to pass the gate;
-  replace `2.2.1` with the version you want; from a source checkout, use
+  replace `3.0.0` with the version you want; from a source checkout, use
   `pnpm dsh …` as above):
 
   ```bash
-  dsh plugin --profile web add @rayadesu/dsh-billing@2.2.1 @rayadesu/dsh-llm-billing@2.2.1 @rayadesu/dsh-client-ui-billing@2.2.1
+  dsh plugin --profile web add @rayadesu/dsh-billing@3.0.0 @rayadesu/dsh-llm-billing@3.0.0 @rayadesu/dsh-client-ui-billing@3.0.0
   ```
 
 Manual rows (only when you do not want the bundle):
@@ -162,53 +162,34 @@ commands.
 The two plugin packages declare the DeepSeek Harness packages they build on
 (`@deepseek-ai/cordis`, `@deepseek-ai/dsh-credentials`, `@deepseek-ai/dsh-session`,
 and the client runtime packages) as `peerDependencies` at
-`^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.2`, and also declare
-`engines.dsh: ">=0.2.2-rc.5"` — the compatibility preflight reads `engines.dsh`
-alone when present, so later dsh upgrades pass without a plugin release. A dsh
+`^0.4.0-rc.2 || ^0.4.1-alpha.1` (the current dsh 0.4 line), and also declare
+`engines.dsh: ">=0.4.0-rc.2"` — the compatibility preflight reads `engines.dsh`
+alone when present, so later 0.4 upgrades pass without a plugin release. A dsh
 profile does not auto-install peers, so these are provided by the dsh
 installation itself through the `profiles/node_modules` fallback rather than
 fetched from the registry — no extra packages to install, and no registry token
-needed on the installing machine.
+needed on the installing machine. dsh 0.2 and 0.3 are no longer supported:
+the plugin builds and tests against the 0.4.0-rc.2 packages.
 
-That range is not decorative: since dsh 0.3.0 the profile composition runs a
-plugin compatibility preflight that evaluates every `@deepseek-ai/dsh*` peer
-against the running runtime version, and a peer that does not cover it denies
-the row before it ever mounts (`dsh: disabling profile plugin row ...`). A
-plugin pinned to an older line therefore disappears from the app after a dsh
-upgrade until its peers widen — which is what this range does.
+The profile composition runs a plugin compatibility preflight that evaluates
+every `@deepseek-ai/dsh*` peer against the running runtime version, so a
+runtime line outside that range denies the row before it ever mounts (`dsh:
+disabling profile plugin row ...`).
 
-Since dsh 0.4 (Cordis 4.3) associated service keys use `:` (`remote:billing`);
-the browser half reads that form first and falls back to the older
-`remote.billing` spelling, so one build serves every line the peers admit.
+Associated service keys use Cordis 4.3's `:` form (`remote:billing`).
 
-Two of those published client packages import runtime modules their manifests
-list only under `devDependencies` (`dsh-client-store` → `zustand`/`immer`;
-`dsh-client-ui-primitives` → the markdown view stack: `mdast-util-*`,
-`micromark-*`, `shiki`, `katex`, `diff`, `anser`, `clsx`, `simple-icons`;
-`dsh-client-web` → `dsh-client-ui-dockkit`, which its manifest does not declare
-at all). The shipped bundles
-are external and load them from the dsh installation at runtime, but this
-standalone workspace resolves them itself, so `ui-billing` declares them as its
-own `devDependencies` for the browser-half specs.
-
-The plugin builds against the 0.2.2-rc.5 published line and keeps both DSH
-runtime families readable: the live `Session` log surface
-(`Session.events` + `header.seedLength` at/before 0.1.1-rc.2,
-`snapshotEvents()` + `inheritedEventCount` since 0.1.2-alpha.4), and the
-persistence service surface (`inspect`/`listSnapshots` at/before 0.1.1-rc.2,
-`open`+`SessionHandle`/`list` on the 0.1.2-alpha.5 handle-based seam — the
-checkout master that ships the refactor). The projection unit's `init` is
-declared with the newer metadata parameters and stays callable as the older
-zero-arg shape.
-
-The browser-half tests exercise the published client bundles through the
-module-loader shim; since the 0.1.2-alpha.5 client stack split the runtime out
-of `dsh-client-runtime` (deleted) into `dsh-client-store`,
+The browser-half tests resolve the published client packages through the
+module-loader shim; the client stack splits its runtime into `dsh-client-store`,
 `dsh-client-ui-session`, `dsh-client-ui-chat`, and the renderer-owned
-`SlotRegistry`, the test harness re-checks registered bundle exports after a
-fallback require and pins react copies with a resolve alias. The `assistant-actions`
-slot row moved from ui-conversation to ui-chat, so the plugin's client half
+`SlotRegistry`, so the test harness tracks registered bundle exports (including
+the 0.4 lazy-chunk registrations) and pins react copies with a resolve alias.
+The `assistant-actions` slot row lives in ui-chat, so the plugin's client half
 pulls the ui-chat type merge too.
+
+The plugin targets the dsh 0.4 runtime directly: live sessions are read through
+`Session.snapshotEvents()` and `Session.inheritedEventCount`, and persistence
+through the handle-based `list` / `open` + `SessionHandle` surface. The
+projection unit's `init` takes the Session header and inherited count.
 
 ### Configure your DeepSeek API key
 
@@ -218,7 +199,7 @@ Either fill it in on the web "Models" page (writes `DEEPSEEK_API_KEY` into `~/.d
 export DEEPSEEK_API_KEY=sk-...
 ```
 
-If you use the signed-in DeepSeek account provider without an API key, the balance read falls back to that account's credential (dsh 0.3+), so no API key is needed for the badge either.
+If you use the signed-in DeepSeek account provider without an API key, the balance read falls back to that account's credential, so no API key is needed for the badge either.
 
 ### Restart
 
@@ -249,48 +230,33 @@ it. If a typert manifest ever names a package other than its own
 (`TYPERT.package` !== package.json name), the `verify` gate fails before publish.
 
 The typert generator recognizes `Remote`/`TypertRemoteService` only from a
-workspace-registered protocol package, so `packages/typert-protocol` vendors
-the published `@deepseek-ai/dsh-typert-protocol@0.2.0-rc.1` declarations; when
-the dsh dependency line moves, refresh it from the installed package.
+workspace-registered protocol package, so `packages/typert-protocol` vendors the
+minimal protocol declarations the generator needs; runtime resolves
+`@deepseek-ai/dsh-typert-protocol` from npm at the 0.4 line.
 
 The generated codecs must carry a `create` factory: the `dsh-typert-loader`
 refuses any strict codec without one (`... parameter codec has no create()
-factory`), which fails the host line's activation. Generator 0.1.7+ emits
+factory`), which fails the host line's activation. The current generator emits
 `create` natively, so a current build passes through unchanged;
 `scripts/typert-compat.mjs` — run at the end of `build:host`, enforced by
 `verify` — stays as a safety net that exits non-zero if a codec ever ships
 without its factory. Run `pnpm run build:host` (not bare `tsdown`) after
 touching anything that regenerates these artifacts.
 
-Publishing (the bundle and both plugins share one version; `prepublishOnly`
-runs the `verify` gate automatically). Use `npm publish` from **inside each
-package directory** — `pnpm publish` fails (token resolution) and a folder
-argument like `npm publish packages/llm-billing` is parsed as a GitHub
-shorthand, which triggers a bogus `git ls-remote` instead of a publish. The
-registry requires a token that bypasses 2FA (an `npm login` session token gets
-E403).
-
-**Configure the token once, so it never appears in a command** — put one line
-in `~/.npmrc` referencing an environment variable, which npm expands at
-publish time:
-
-```ini
-//registry.npmjs.org/:_authToken=${NPM_TOKEN}
-```
-
-Then set the variable and `npm publish` plainly — the token is in no argument
-and stays out of shell history:
+Publishing runs through GitHub Actions **npm Trusted Publishing (OIDC)**:
+`.github/workflows/publish.yml` triggers on `v*` tags, verifies the trusted
+publisher configuration for all three packages first, runs the full lint /
+build / typecheck / test / verify gate, then publishes the leaf, the client
+plugin, and the bundle in order — no npm token or repository secret is needed.
+Bump the three `package.json` versions together (they must match), commit, then:
 
 ```sh
-export NPM_TOKEN=<your npm token>
-cd packages/llm-billing && npm publish
-cd packages/ui-billing && npm publish
-npm publish   # @rayadesu/dsh-billing bundle (repo root)
+git tag vX.Y.Z && git push origin main vX.Y.Z
 ```
 
-(Alternatively write the real token directly into `~/.npmrc`, e.g.
-`npm config set //registry.npmjs.org/:_authToken <TOKEN>`; the commands then
-carry no token either. Either way, **never commit the token**.)
+`gh workflow run publish.yml --ref main -f verify=true` runs only the OIDC
+preflight when you want to confirm the npm trusted-publisher entries without
+publishing. The bundle and both plugins share one version.
 
 ## Configuration
 
@@ -300,7 +266,7 @@ Both packages ship sane defaults; everything below is optional.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `apiKeyEnv` | `DEEPSEEK_API_KEY` | Credential-reference (environment-variable) name resolved per call. |
+| `apiKeyEnv` | `DEEPSEEK_API_KEY` | Credential-reference (environment-variable) name resolved per call; when no key resolves, the balance read falls back to the signed-in DeepSeek account. |
 | `baseURL` | `$DEEPSEEK_BASE_URL` then `https://api.deepseek.com` | Endpoint base; `/user/balance` is appended. |
 | `models` | V4.1 Flash (`deepseek-flash`) + V4 Flash + V4 Pro + V4 Flash Vision Exp + MiMo-V2.5/V2.6 series | Advisory display rows, in presentation order; they mirror DSH's `llm-deepseek` catalog. |
 | `billing.peakHours` | 09:00–12:00, 14:00–18:00 (Beijing, weekdays) | Peak-hour windows, applied weekdays (Mon–Fri) only; weekends and all other hours are off-peak. |

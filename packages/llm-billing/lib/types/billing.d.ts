@@ -18,23 +18,14 @@ export * from './spend.ts';
 export * from './pricing.ts';
 export * from './fold.ts';
 /**
- * Structural source of a session's durable inherited-prefix boundary. The
- * exact cut moved between DSH runtimes: since 0.1.2-alpha.4,
- * `SessionHeader.seedLength` was removed (the header now carries only
- * `isSeeded`: boolean) and the count moved to `Session.inheritedEventCount` /
- * `SessionHandle.inheritedEventCount`. The reader prefers that exact-count
- * field and otherwise falls back to the older `seedLength` on the durable
- * header, so the same plugin code prices correctly across the live-session
- * and handle surfaces it still meets.
+ * Structural source of a session's durable inherited-prefix boundary: the live
+ * `Session` or opened `SessionHandle` carries the exact count in
+ * `inheritedEventCount` (0 for an unseeded session), and the durable header
+ * carries the fork flag (`isSeeded`).
  */
 export interface ForkBoundarySource {
-    /** 0.1.2-alpha.4+: `Session.inheritedEventCount` / `SessionHandle.inheritedEventCount`. */
     readonly inheritedEventCount?: number;
-    /** ≤ 0.1.1-rc.2 live-session header: `SessionHeader.seedLength`. */
-    readonly seedLength?: number;
-    /** Durable header slice of a live session or opened handle (its `seedLength`). */
     readonly header?: {
-        readonly seedLength?: number;
         readonly isSeeded?: boolean;
     };
 }
@@ -44,16 +35,14 @@ export interface ForkBoundarySource {
  * without a seed. A forked session (or any seeded replay) carries that count
  * in its session state; every event with `seq < seedLength` is a copy of an
  * event already billed in that source session, so pricing must skip them or
- * the same model output is counted once per copy. Accepts the durable field
- * of the live-session and handle surfaces (see {@link ForkBoundarySource}).
- * @param source - the session, header slice, or opened handle carrying the
- *   boundary; `undefined` reads as 0.
+ * the same model output is counted once per copy.
+ * @param source - the session or opened handle carrying the boundary;
+ *   `undefined` reads as 0.
  * @returns the inherited-prefix length; 0 for an unseeded session.
  */
 export declare function forkBoundaryOf(source: ForkBoundarySource | undefined): number;
-/** Whether a durable header marks a fork-inherited (seeded) session across the live-session and handle surfaces. */
+/** Whether a durable header marks a fork-inherited (seeded) session. */
 export declare function isSeededSession(header: {
-    readonly seedLength?: number;
     readonly isSeeded?: boolean;
 } | undefined): boolean;
 /**

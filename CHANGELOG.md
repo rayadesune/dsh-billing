@@ -3,6 +3,30 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions: [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] — 2027-01-01
+
+### Changed
+- **dsh 0.2/0.3 compatibility dropped; the plugin now targets dsh 0.4 only.**
+  `@deepseek-ai/dsh*` peers are `^0.4.0-rc.2 || ^0.4.1-alpha.1`, `engines.dsh`
+  is `>=0.4.0-rc.2`, and the dev/test toolchain builds against 0.4.0-rc.2
+  (Cordis 4.3, typert-generator 0.4.0-rc.2) instead of 0.2.2-rc.5.
+- Removed legacy runtime shims:
+  - the client reads only the Cordis 4.3 `remote:billing` service key;
+  - live sessions read only `Session.snapshotEvents()` /
+    `inheritedEventCount` (no `Session.events` / `header.seedLength` fallback);
+  - persistence uses only the handle surface and its `{ eventState, events }`
+    read result (`ScannerHandleRead` / `handleReadEvents` removed);
+  - the account balance fallback uses only `ctx.deepseekAuth.authorize`;
+  - the projection unit `init` takes the dsh 0.4 header and inherited count.
+- The browser bundle requires `@deepseek-ai/dsh-client-ui-primitives/client`
+  (the 0.4 client entry); the test harness inlines the 0.4 packages, imports
+  primitives sources for rendering, and tracks 0.4 module-loader lazy chunks.
+- The local patch for `@deepseek-ai/dsh-typert-generator` is refreshed to
+  0.4.0-rc.2 (external merged-interface declarations are not treated as a
+  build failure) and the workspace pins it via `patchedDependencies`.
+- Docs describe the 0.4-only support policy and the Trusted Publishing release
+  workflow.
+
 ## [2.2.1] — 2027-01-01
 
 ### Added

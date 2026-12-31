@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
 		};
 		//#endregion
 		let react_jsx_runtime = require("react/jsx-runtime");
-		let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+		let _deepseek_ai_dsh_client_ui_primitives_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 		let react = require("react");
 		let react_dom = require("react-dom");
 		//#region ../../node_modules/.pnpm/zod@4.6.6/node_modules/zod/v4/core/util.js
@@ -18890,7 +18890,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			xor: () => xor
 		});
 		//#endregion
-		//#region ../../node_modules/.pnpm/@deepseek-ai+dsh-typert-protocol@0.2.2-rc.5_@deepseek-ai+cordis@4.0.4/node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
+		//#region ../../node_modules/.pnpm/@deepseek-ai+dsh-typert-protocol@0.4.0-rc.2_@deepseek-ai+cordis@4.3.0_@deepseek-ai+dsh-_e82d283414ace24ea3a4520dca6807c8/node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
 		/** Lazy assembly of generated Remote definitions using caller-supplied Zod; no runtime imports. */
 		/**
 		* Retain one generated definition per endpoint without constructing parsers or projections.
@@ -20180,7 +20180,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		* @module @rayadesu/dsh-client-ui-billing/version
 		*/
 		/** The installed plugin version, e.g. `0.3.10`; `dev` when nothing stamped one. */
-		const PLUGIN_VERSION = "2.2.1";
+		const PLUGIN_VERSION = "3.0.0";
 		//#endregion
 		//#region \0dsh-css:BalanceBadge.module.css.mjs
 		const css$2 = ".q-1cVW_root{position:relative}.q-1cVW_trigger{background:var(--dsw-alias-fill-l2);min-height:32px;color:var(--dsw-alias-label-secondary);cursor:pointer;border:0;border-radius:8px;align-items:center;gap:4px;padding:4px 8px;display:inline-flex}.q-1cVW_trigger:hover,.q-1cVW_trigger:focus-visible{color:var(--dsw-alias-label-primary)}.q-1cVW_trigger svg{transition:transform .12s}.q-1cVW_chevronOpen{transform:rotate(180deg)}.q-1cVW_triggerLines{text-align:left;flex-direction:column;align-items:flex-start;gap:0;display:flex}.q-1cVW_linePrimary{font-variant-numeric:tabular-nums;font-size:12px;line-height:16px}.q-1cVW_lineSecondary{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:15px}.q-1cVW_unavailable{color:var(--dsw-alias-label-tertiary)}.q-1cVW_inlineIcon{color:var(--dsw-alias-label-tertiary);flex:none}.q-1cVW_spinning{color:var(--dsw-alias-label-tertiary);flex:none;animation:.8s linear infinite q-1cVW_spin}@keyframes q-1cVW_spin{to{transform:rotate(360deg)}}.q-1cVW_panel{--billing-type-1-size:11px;--billing-type-1-line:16px;--billing-type-1-tone:var(--dsw-alias-label-tertiary);--billing-type-2-size:12px;--billing-type-2-line:18px;--billing-type-2-tone:var(--dsw-alias-label-secondary);--billing-type-3-size:13px;--billing-type-3-line:18px;--billing-type-3-tone:var(--dsw-alias-label-primary);z-index:100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-specific-menu);width:336px;max-width:min(360px,100vw - 32px);backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-shadow-lv3);border-radius:12px;flex-direction:column;gap:2px;padding:6px;display:flex;position:absolute;top:calc(100% + 6px);right:0}.q-1cVW_amountRow{border-radius:8px;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;display:flex}.q-1cVW_amountLabel{color:var(--billing-type-3-tone);font-size:var(--billing-type-3-size);line-height:var(--billing-type-3-line);font-variant-numeric:tabular-nums}.q-1cVW_amountRow>.q-1cVW_amountLabel{font-size:15px;line-height:22px}.q-1cVW_todayHit,.q-1cVW_amountToday{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;margin-left:5px}.q-1cVW_spendRow{border-top:1px solid var(--dsw-alias-border-l2);border-radius:0;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 6px;display:flex}.q-1cVW_dayBucketRow{align-items:center;padding:2px 8px;display:flex}.q-1cVW_dayBucketRow:last-child{padding-bottom:6px}.q-1cVW_costBreakdown{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums}.q-1cVW_amountActions{align-items:center;gap:2px;display:inline-flex}.q-1cVW_infoButton,.q-1cVW_refreshButton{width:24px;height:24px;color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;border-radius:6px;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}.q-1cVW_infoButton:hover,.q-1cVW_infoButton:focus-visible,.q-1cVW_refreshButton:hover,.q-1cVW_refreshButton:focus-visible{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-fill-l2)}.q-1cVW_hint{flex-direction:column;gap:6px;display:flex}.q-1cVW_hintLine{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}.q-1cVW_hintVersion{color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;font-size:11px;line-height:16px}.q-1cVW_ranking{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:0;margin-top:5px;padding-top:2px;display:flex}.q-1cVW_rankingTitle{color:var(--billing-type-2-tone);font-size:var(--billing-type-2-size);line-height:var(--billing-type-2-line);padding:6px 8px 2px}.q-1cVW_rankingRow{border-radius:8px;align-items:baseline;gap:0;min-width:0;padding:3px 8px;display:flex}.q-1cVW_rankingRow:hover{background:var(--dsw-alias-fill-l2)}.q-1cVW_rankingIndex{width:16px;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-align:right;flex:none}.q-1cVW_rankingDot{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;white-space:pre;flex:none}.q-1cVW_rankingName{min-width:0;color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap;flex:1;overflow:hidden}.q-1cVW_rankingAmount{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);font-variant-numeric:tabular-nums;flex:none;margin-left:8px}.q-1cVW_rankingMore{color:var(--billing-type-1-tone);font-size:var(--billing-type-1-size);line-height:var(--billing-type-1-line);padding:2px 8px 4px}";
@@ -20308,14 +20308,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 							}) : null]
 						}), (0, react_jsx_runtime.jsxs)("span", {
 							className: BalanceBadge_module_css_default.amountActions,
-							children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.HoverCard, {
+							children: [(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.HoverCard, {
 								openDelayMs: 200,
 								inline: true,
 								anchor: (0, react_jsx_runtime.jsx)("button", {
 									type: "button",
 									className: BalanceBadge_module_css_default.infoButton,
 									"aria-label": t("info.aria"),
-									children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconQuestionOutlineRegular, {
+									children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconQuestionOutlineRegular, {
 										size: 14,
 										className: BalanceBadge_module_css_default.inlineIcon
 									})
@@ -20327,7 +20327,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 								onClick: onRefresh,
 								"aria-label": t("action.refresh"),
 								"data-refreshing": refreshing || void 0,
-								children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconRefreshOutlineRegular, {
+								children: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconRefreshOutlineRegular, {
 									size: 14,
 									className: refreshing ? BalanceBadge_module_css_default.spinning : BalanceBadge_module_css_default.inlineIcon
 								})
@@ -20439,7 +20439,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 						className: BalanceBadge_module_css_default.lineSecondary,
 						children: spendLine
 					})]
-				}), (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconChevronDownOutlineRegular, {
+				}), (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconChevronDownOutlineRegular, {
 					size: 14,
 					className: open ? BalanceBadge_module_css_default.chevronOpen : void 0
 				})]
@@ -21085,7 +21085,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			const rootRef = (0, react.useRef)(null);
 			const panelRef = (0, react.useRef)(null);
 			const anchorName = `--billing-spend-${(0, react.useId)().replaceAll(":", "")}`;
-			(0, _deepseek_ai_dsh_client_ui_primitives.useDismissOnOutsidePointer)(rootRef, open, setOpen, panelRef);
+			(0, _deepseek_ai_dsh_client_ui_primitives_client.useDismissOnOutsidePointer)(rootRef, open, setOpen, panelRef);
 			(0, react.useEffect)(() => {
 				if (!open) return;
 				const onKeyDown = (event) => {
@@ -21538,8 +21538,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		*/
 		async function apply(ctx) {
 			await ctx.remote.$mount(TYPERT_REMOTE);
-			const readService = (key) => ctx.get(key);
-			const billing = readService("remote:billing") ?? readService("remote.billing");
+			const billing = ctx.get("remote:billing");
 			if (billing === void 0) throw new Error("ui-billing: billing Remote namespace did not mount");
 			ctx.effect(() => ctx.locale.register(NS, {
 				zh,

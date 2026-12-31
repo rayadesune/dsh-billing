@@ -26,27 +26,20 @@ export * from "./fold.js";
  * without a seed. A forked session (or any seeded replay) carries that count
  * in its session state; every event with `seq < seedLength` is a copy of an
  * event already billed in that source session, so pricing must skip them or
- * the same model output is counted once per copy. Accepts the durable field
- * of the live-session and handle surfaces (see {@link ForkBoundarySource}).
- * @param source - the session, header slice, or opened handle carrying the
- *   boundary; `undefined` reads as 0.
+ * the same model output is counted once per copy.
+ * @param source - the session or opened handle carrying the boundary;
+ *   `undefined` reads as 0.
  * @returns the inherited-prefix length; 0 for an unseeded session.
  */
 export function forkBoundaryOf(source) {
     if (source === undefined)
         return 0;
     const inherited = source.inheritedEventCount;
-    if (inherited !== undefined && Number.isSafeInteger(inherited))
-        return inherited;
-    return source.header?.seedLength ?? source.seedLength ?? 0;
+    return inherited !== undefined && Number.isSafeInteger(inherited) ? inherited : 0;
 }
-/** Whether a durable header marks a fork-inherited (seeded) session across the live-session and handle surfaces. */
+/** Whether a durable header marks a fork-inherited (seeded) session. */
 export function isSeededSession(header) {
-    if (header === undefined)
-        return false;
-    if (header.isSeeded === true)
-        return true;
-    return (header.seedLength ?? 0) > 0;
+    return header?.isSeeded === true;
 }
 /**
  * Price one session's complete event log at the official per-model rates,

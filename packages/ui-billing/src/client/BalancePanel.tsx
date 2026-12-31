@@ -16,7 +16,7 @@
  * this session's.
  */
 import type { DeepSeekTodaySessionsSpend, DeepSeekTodaySpend } from '@rayadesu/dsh-llm-billing/types'
-import { HoverCard, IconQuestionOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { HoverCard, IconQuestionOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { formatSpendSignificant, formatTokens, rowTokens } from './format.ts'
 import { spendBucketsOf, cacheHitPercentOf, tokenBucketsOf } from './spendBuckets.ts'

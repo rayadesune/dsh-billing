@@ -14,16 +14,6 @@ const uiBillingVersion: string = JSON.parse(
   readFileSync(new URL('./packages/ui-billing/package.json', import.meta.url), 'utf8'),
 ).version
 
-/** Local copies of the renderer src files the published test-runtime imports. */
-const rendererSrcClient = fileURLToPath(
-  new URL('./packages/ui-billing/tests/fixtures/renderer-src/client', import.meta.url),
-)
-
-/** Local copy of the session-controller src file the published test-runtime imports. */
-const sessionControllerSrcClient = fileURLToPath(
-  new URL('./packages/ui-billing/tests/fixtures/session-controller-src/client', import.meta.url),
-)
-
 /** Lower standard TypeScript decorators before Vite's default parser sees source files. */
 function standardDecoratorPlugin() {
   return {
@@ -88,18 +78,16 @@ export default defineConfig({
           new URL('./packages/ui-billing/node_modules/use-sync-external-store', import.meta.url),
         ),
       },
-      // The published test-runtime imports DSH src files that the npm
-      // packages do not ship (renderer bind.ts / scoped-slots.tsx /
-      // bindings.tsx, session-controller scope.ts). Resolve them to local
-      // fixture copies: files under node_modules would hit Node's refusal to
-      // strip types there.
+      // (DSH 0.4 ships the src files the published test-runtime imports, so
+      // those packages are inlined below instead of aliased to local copies.)
+      // DSH 0.4's primitives `/client` entry is a ModuleLoader bundle whose
+      // ESM exports are empty; tests import the component sources directly
+      // (Vite transforms the TSX and CSS modules), matching the old root entry.
       {
-        find: '@deepseek-ai/dsh-client-ui-renderer/src/client',
-        replacement: rendererSrcClient,
-      },
-      {
-        find: '@deepseek-ai/dsh-api-session-controller/src/client',
-        replacement: sessionControllerSrcClient,
+        find: '@deepseek-ai/dsh-client-ui-primitives/client',
+        replacement: fileURLToPath(
+          new URL('./packages/ui-billing/node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/index.ts', import.meta.url),
+        ),
       },
     ],
   },
@@ -119,6 +107,10 @@ export default defineConfig({
         inline: [
           /@deepseek-ai\/dsh-client-test-runtime/,
           /@deepseek-ai\/dsh-client-ui-primitives/,
+          /@deepseek-ai\/dsh-api-session-controller/,
+          /@deepseek-ai\/dsh-client-ui-renderer/,
+          /@deepseek-ai\/dsh-client-ui-context-menu/,
+          /@deepseek-ai\/dsh-client-modules/,
         ],
       },
     },

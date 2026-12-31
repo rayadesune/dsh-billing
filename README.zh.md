@@ -103,11 +103,11 @@ dsh profile 通过 pnpm 安装插件，而 pnpm 11 的供应链发布龄门槛�
   ```
 
 - 或者在 24 小时窗口内用**显式钉版本**安装（显式钉版本可绕开门槛；三个包名都要钉——两个
-  插件包随 bundle 传递安装，也要各自钉住才能过门槛；把 `2.2.1` 换成你要的版本；
+  插件包随 bundle 传递安装，也要各自钉住才能过门槛；把 `3.0.0` 换成你要的版本；
   源码构建的 dsh 用 `pnpm dsh …`，同上）：
 
   ```bash
-  dsh plugin --profile web add @rayadesu/dsh-billing@2.2.1 @rayadesu/dsh-llm-billing@2.2.1 @rayadesu/dsh-client-ui-billing@2.2.1
+  dsh plugin --profile web add @rayadesu/dsh-billing@3.0.0 @rayadesu/dsh-llm-billing@3.0.0 @rayadesu/dsh-client-ui-billing@3.0.0
   ```
 
 手动补行（仅当不想用 bundle 时）：
@@ -147,40 +147,27 @@ dsh plugin --profile web update --latest  # 忽略声明的版本区间，把所
 
 两个插件包把它们依赖的 DeepSeek Harness 包（`@deepseek-ai/cordis`、
 `@deepseek-ai/dsh-credentials`、`@deepseek-ai/dsh-session` 以及客户端运行时包）
-声明为 `peerDependencies`（`^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.2`，覆盖 0.2.2、
-0.3.0、0.4.0 三条发布线），同时声明 `engines.dsh: ">=0.2.2-rc.5"`——兼容性预检在
-存在 `engines.dsh` 时只看它，后续 dsh 升级无需再发插件版本。dsh profile 默认不自动
-安装 peer，所以这些由 dsh 安装本身通过 `profiles/node_modules` 回退提供，而不是从
-registry 拉取——无需额外安装，安装机也不需要 registry token。
+声明为 `peerDependencies`（`^0.4.0-rc.2 || ^0.4.1-alpha.1`，即当前 dsh 0.4 线），
+同时声明 `engines.dsh: ">=0.4.0-rc.2"`——兼容性预检在存在 `engines.dsh` 时只看它，
+后续 0.4 升级无需再发插件版本。dsh profile 默认不自动安装 peer，所以这些由 dsh
+安装本身通过 `profiles/node_modules` 回退提供，而不是从 registry 拉取——无需额外安装，
+安装机也不需要 registry token。不再支持 dsh 0.2 / 0.3：插件按 0.4.0-rc.2 的包构建和测试。
 
-这个区间不是摆设：dsh 0.3.0 起，组 profile 时会跑插件兼容性预检，把每一条
-`@deepseek-ai/dsh*` peer 与当前运行时版本比对，区间不覆盖就直接禁用该行、根本不会
-挂载（stderr 打 `dsh: disabling profile plugin row ...`）。所以只钉在旧发布线的插件
-会在 dsh 升级后从应用里消失，直到 peer 区间放开——本区间正是为此。
+组 profile 时会跑插件兼容性预检，把每一条 `@deepseek-ai/dsh*` peer 与当前运行时版本
+比对，区间不覆盖就直接禁用该行、根本不会挂载（stderr 打
+`dsh: disabling profile plugin row ...`）。
 
-dsh 0.4（Cordis 4.3）起关联服务键改用 `:`（`remote:billing`）；浏览器半先读新写法，
-读不到再回退旧的 `remote.billing`，因此同一份构建可服务 peer 区间内的所有发布线。
+关联服务键使用 Cordis 4.3 的 `:` 写法（`remote:billing`）。
 
-这些已发布的客户端包里有两个会把只写在 `devDependencies` 里的运行时模块直接 import 进
-产物（`dsh-client-store` → `zustand`/`immer`；`dsh-client-ui-primitives` → markdown 视图栈
-`mdast-util-*`、`micromark-*`、`shiki`、`katex`、`diff`、`anser`、`clsx`、`simple-icons`；
-`dsh-client-web` → 清单里完全没声明的 `dsh-client-ui-dockkit`）。发布的 bundle
-把这些留作外部依赖、运行时由 dsh 安装提供，但本仓库是独立 workspace、要自己解析，所以
-`ui-billing` 把它们声明为自己的 `devDependencies` 供浏览器半测使用。
-
-插件按 0.2.0-rc.1 发布线构建，同时兼容读取两代 DSH 运行时：live `Session` 日志面
-（0.1.1-rc.2 及以前为 `Session.events` + `header.seedLength`，0.1.2-alpha.4 起为
-`snapshotEvents()` + `inheritedEventCount`），以及持久化服务面（0.1.1-rc.2 及以前为
-`inspect`/`listSnapshots`，0.1.2-alpha.5 的 handle 化改造后为
-`open`+`SessionHandle`/`list`——即含该重构的 checkout master）。投影单元的 `init`
-按新签名声明（带元数据参数），同时保持旧的无参调用方式可用。
-
-浏览器半测通过 module-loader shim 跑已发布的 client bundle；由于 0.1.2-alpha.5
-客户端栈把运行时从 `dsh-client-runtime`（已删除）拆进 `dsh-client-store`、
-`dsh-client-ui-session`、`dsh-client-ui-chat` 与 renderer 持有的 `SlotRegistry`，
-测试底座在回退 require 后会复查已注册的 bundle 导出，并用 resolve alias 固定
-react 副本。`assistant-actions` slot 行从 ui-conversation 移到了 ui-chat，
+浏览器半测通过 module-loader shim 解析已发布客户端包；客户端栈把运行时拆进
+`dsh-client-store`、`dsh-client-ui-session`、`dsh-client-ui-chat` 与 renderer
+持有的 `SlotRegistry`，测试底座追踪已注册的 bundle 导出（含 0.4 的懒加载 chunk
+注册），并用 resolve alias 固定 react 副本。`assistant-actions` slot 行位于 ui-chat，
 插件客户端侧也引入了 ui-chat 的类型合并。
+
+插件直接面向 dsh 0.4 运行时：live session 通过 `Session.snapshotEvents()` 与
+`Session.inheritedEventCount` 读取，持久化走 handle 化的 `list` / `open` +
+`SessionHandle` 面。投影单元的 `init` 接收 Session header 与 inherited count。
 
 ### 配置你的 DeepSeek API key
 
@@ -190,7 +177,7 @@ react 副本。`assistant-actions` slot 行从 ui-conversation 移到了 ui-chat
 export DEEPSEEK_API_KEY=sk-...
 ```
 
-如果使用已登录的 DeepSeek 账号提供方而不配置 API key，余额读取会兜底使用该账号的凭据（dsh 0.3+），因此徽标也不需要 API key。
+如果使用已登录的 DeepSeek 账号提供方而不配置 API key，余额读取会兜底使用该账号的凭据，因此徽标也不需要 API key。
 
 ### 重启
 
@@ -219,39 +206,27 @@ host 面会从源码重新生成 `lib/typert.host.js` 与 `lib/typert.remote-cli
 的 name 不一致，`verify` 会在发布前直接失败。
 
 typert 生成器只认工作区内已注册协议包里的 `Remote`/`TypertRemoteService` 声明，所以
-`packages/typert-protocol` 内嵌了 npm 上 `@deepseek-ai/dsh-typert-protocol@0.2.0-rc.1` 的
-声明文件；dsh 依赖线升级时，从安装包重新刷新它。
+`packages/typert-protocol` 内嵌了生成器所需的最小协议声明；运行时从 npm 按 0.4 线解析
+`@deepseek-ai/dsh-typert-protocol`。
 
 生成的每个 strict codec 必须带 `create` 工厂：`dsh-typert-loader` 对没有 `create` 的
 codec 直接拒绝注册（`... parameter codec has no create() factory`），宿主行随之启动
-失败。0.1.7 起生成器原生产出 `create`，当前构建直接可用；`scripts/typert-compat.mjs`
+失败。当前生成器原生产出 `create`，当前构建直接可用；`scripts/typert-compat.mjs`
 挂在 `build:host` 末尾、并由 `verify` 把关，降级为安全网——一旦再有 codec 缺工厂就非零
 退出。**动到会重新生成这些产物的代码后，请跑 `pnpm run build:host`，不要只跑 tsdown。**
 
-发布（bundle 与两个插件包统一版本号；`prepublishOnly` 会自动跑 `verify` 门禁）。
-要用 `npm publish` 且**必须在各包目录内执行**——`pnpm publish` 会失败（token 读取方式问题），
-而 `npm publish packages/llm-billing` 这种带路径参数的形式会被 npm 解析成 GitHub 仓库简写，
-触发假的 `git ls-remote` 而不是发布。registry 要求 **bypass-2FA 的 token**（`npm login`
-的会话 token 会 E403）。
-
-**一次性配置 token（之后命令里不再出现 token）** —— 在 `~/.npmrc` 里写一行并引用环境变量，
-npm 发布时从环境展开：
-
-```ini
-//registry.npmjs.org/:_authToken=${NPM_TOKEN}
-```
-
-然后设置环境变量并直接 `npm publish` —— token 不在任何命令行参数里，也不进 shell 历史：
+发布通过 GitHub Actions 的 **npm Trusted Publishing（OIDC）** 完成：
+`.github/workflows/publish.yml` 在 `v*` tag 上触发，先校验三个包的 trusted
+publisher 配置，再跑完整 lint / build / typecheck / test / verify 门禁，最后按
+leaf → client 插件 → bundle 的顺序发布——不需要 npm token，也不需要任何仓库
+secret。三处 `package.json` 版本一起改（必须一致），提交后：
 
 ```sh
-export NPM_TOKEN=<你的 npm token>
-cd packages/llm-billing && npm publish
-cd packages/ui-billing && npm publish
-npm publish   # @rayadesu/dsh-billing bundle（仓库根）
+git tag vX.Y.Z && git push origin main vX.Y.Z
 ```
 
-（备选：把真实 token 直接写进 `~/.npmrc`，如 `npm config set //registry.npmjs.org/:_authToken <TOKEN>`，
-之后命令行同样不含 token。无论哪种方式，**绝不把 token 提交进仓库**。）
+`gh workflow run publish.yml --ref main -f verify=true` 只跑 OIDC 预检，用于在不
+发布的情况下确认 npm 上的 trusted publisher 配置。bundle 与两个插件包统一版本号。
 
 ## 配置
 
@@ -261,7 +236,7 @@ npm publish   # @rayadesu/dsh-billing bundle（仓库根）
 
 | 字段 | 默认 | 含义 |
 | --- | --- | --- |
-| `apiKeyEnv` | `DEEPSEEK_API_KEY` | 每次调用时解析的凭据引用（环境变量）名。 |
+| `apiKeyEnv` | `DEEPSEEK_API_KEY` | 每次调用时解析的凭据引用（环境变量）名；没有解析到 key 时，余额读取兜底使用已登录的 DeepSeek 账号。 |
 | `baseURL` | `$DEEPSEEK_BASE_URL`，其次 `https://api.deepseek.com` | 端点基础地址；会追加 `/user/balance`。 |
 | `models` | V4.1 Flash（`deepseek-flash`）+ V4 Flash + V4 Pro + V4 Flash Vision Exp + MiMo-V2.5/V2.6 系列 | 展示用的模型行，按展示顺序；与 DSH `llm-deepseek` 目录对齐。 |
 | `billing.peakHours` | 09:00–12:00、14:00–18:00（北京，仅工作日） | 高峰时段窗口，仅周一至周五适用；周末与其余时段均为低谷。 |

@@ -138,7 +138,7 @@ function dockEntryIds(ctx: Context): (string | undefined)[] {
 }
 
 /** Boot the browser half over a real slot tree that declares every list it fills. */
-async function bench(options: { billingKey?: 'remote.billing' | 'remote:billing' } = {}): Promise<{
+async function bench(): Promise<{
   ctx: Context
   fiber: ReturnType<Context['plugin']>
   getBalance: ReturnType<typeof vi.fn>
@@ -160,12 +160,11 @@ async function bench(options: { billingKey?: 'remote.billing' | 'remote:billing'
   } as never, () => null)
   ctx.provide('sessions', {})
   // The locale plugin reads its settings namespace through the configForms
-  // service (0.1.7 moved locale onto config forms) and installs the locale
+  // service (config forms supply the locale face) and installs the locale
   // face onto the slot registry.
   ctx.provide('configForms', { get: () => stubConfigForm().scope } as never)
   // The `remote` Service gives the associate mechanism a target; the generated
-  // namespace lives as the sibling associated service, spelled `remote.billing`
-  // before Cordis 4.3 (dsh 0.3) and `remote:billing` since (dsh 0.4).
+  // namespace lives as the sibling associated service `remote:billing`.
   class RemoteService extends Service {
     constructor(serviceCtx: Context) {
       super(serviceCtx, 'remote')
@@ -185,7 +184,7 @@ async function bench(options: { billingKey?: 'remote.billing' | 'remote:billing'
     .mockResolvedValue({ ok: true, value: DELEGATED_SPEND })
   const getSessionTurnSpends = vi.fn<(sessionId: SessionId) => Promise<TurnSpendsResult>>()
     .mockResolvedValue({ ok: true, value: TURN_SPENDS })
-  ctx.provide(options.billingKey ?? 'remote.billing', { getBalance, getSessionSpend, getTodaySpend, getTodaySessionsSpend, getDelegatedSpend, getSessionTurnSpends })
+  ctx.provide('remote:billing', { getBalance, getSessionSpend, getTodaySpend, getTodaySessionsSpend, getDelegatedSpend, getSessionTurnSpends })
   await ctx.plugin({ inject: localeInject, apply: applyLocale }).await()
   const fiber = ctx.plugin({ inject: [...inject], apply })
   await fiber.await()
@@ -197,8 +196,8 @@ describe('ui-billing browser half', () => {
     expect(inject).toEqual(['slots', 'locale', 'remote'])
   })
 
-  it('resolves the billing namespace under the Cordis 4.3 colon key (dsh 0.4)', async () => {
-    const { ctx } = await bench({ billingKey: 'remote:billing' })
+  it('resolves the billing namespace under the Cordis 4.3 colon key', async () => {
+    const { ctx } = await bench()
     expect(headerEntryIds(ctx)).toContain('billing-balance')
     expect(actionsEntryIds(ctx)).toContain('billing-turn-cost')
     expect(dockEntryIds(ctx)).toContain('billing-spend')

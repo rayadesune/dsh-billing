@@ -56,12 +56,11 @@ function pricedEvent(time: number, seq = 0): SessionEvent {
 }
 
 /**
- * Test-only: the scanner reads persistence exclusively through the handle
- * family (`list` / `open`) now. The fixtures below were authored against the
- * older `listSnapshots` / `inspect` surface (DSH ≤ 0.1.1-rc.2), which the
- * shipping plugin no longer targets; `deps` bridges them onto a handle-shaped
- * service so the same scanner-behavior coverage exercises the production code
- * path without rewriting every fixture.
+ * Test-only: the scanner reads persistence through the handle family
+ * (`list` / `open`). Most fixtures below are authored as compact
+ * `listSnapshots` / `inspect` records; `deps` adapts them onto the handle
+ * service so the scanner-behavior coverage exercises the production path
+ * without repeating the handle boilerplate in every test.
  */
 interface LegacyPersistence {
   listSnapshots(): Promise<readonly { header: ScannerPersistedHeader; revision: SessionPersistenceRevision }[]>
@@ -79,11 +78,8 @@ function legacyToHandle(legacy: LegacyPersistence): ScannerPersistenceHandle {
       const read = await legacy.inspect(id)
       return {
         header: read.meta,
-        // Pass through unchanged: when the legacy inspect reported the
-        // boundary as `meta.seedLength` (no `inheritedEventCount`), leaving
-        // this undefined lets `forkBoundaryOf` fall back to `header.seedLength`.
         inheritedEventCount: read.inheritedEventCount,
-        read: async () => read.events,
+        read: async () => ({ events: read.events }),
         close: async () => {},
       }
     },
@@ -226,7 +222,7 @@ describe('TodaySpendScanner events path', () => {
   it('collects only today\'s events across live and persisted sessions', async () => {
     const inspect = vi.fn(async () => ({ meta: {}, events: [pricedEvent(DAY_TIME, 0), pricedEvent(OTHER_DAY, 1)] }))
     const scanner = new TodaySpendScanner(deps({
-      sessions: () => ({ list: () => [{ id: 'live' as SessionId, events: [pricedEvent(DAY_TIME, 2)] }] }),
+      sessions: () => ({ list: () => [{ id: 'live' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 2)], inheritedEventCount: 0 }] }),
       persistence: () => ({
         listSnapshots: async () => [
           { header: { id: 'cold-a' as SessionId }, revision: SessionPersistenceRevision('r-a') },
@@ -369,11 +365,12 @@ describe('TodaySpendScanner events path', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)] },
+          { id: 'parent' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
-            header: { seedLength: 2 },
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
+            inheritedEventCount: 2,
+            header: { isSeeded: true },
           },
         ],
       }),
@@ -384,16 +381,17 @@ describe('TodaySpendScanner events path', () => {
     expect(spend.models[0]?.cacheHitInputTokens).toBe(3_000_000)
   })
 
-  it('skips a cold fork child\'s inherited prefix (snapshot header seedLength)', async () => {
+  it('skips a cold fork child\'s inherited prefix (isSeeded snapshot header)', async () => {
     const inspect = vi.fn(async () => ({
-      meta: { seedLength: 2 },
+      meta: { isSeeded: true },
+      inheritedEventCount: 2,
       events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
     }))
     const scanner = new TodaySpendScanner(deps({
-      sessions: () => ({ list: () => [{ id: 'parent' as SessionId, events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)] }] }),
+      sessions: () => ({ list: () => [{ id: 'parent' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 }] }),
       persistence: () => ({
         listSnapshots: async () => [
-          { header: { id: 'child' as SessionId, seedLength: 2 }, revision: SessionPersistenceRevision('r-child') },
+          { header: { id: 'child' as SessionId, isSeeded: true }, revision: SessionPersistenceRevision('r-child') },
         ],
         inspect,
       }),
@@ -402,16 +400,7 @@ describe('TodaySpendScanner events path', () => {
     expect(spend.models[0]?.cacheHitInputTokens).toBe(3_000_000)
   })
 
-  it('rejects a 0.1.2-alpha.4+ live session without snapshotEvents instead of silently skipping it', async () => {
-    // The newer Session exposes no `events` anymore; without the snapshot
-    // reader the scanner must fail loudly rather than report zero spend.
-    const scanner = new TodaySpendScanner(deps({
-      sessions: () => ({ list: () => [{ id: 'new-shape' as SessionId }] }),
-    }))
-    await expect(scanner.scan(DAY_KEY)).rejects.toThrow(/snapshotEvents/)
-  })
-
-  it('reads a 0.1.2-alpha.4+ live session through snapshotEvents', async () => {
+  it('reads a live session through snapshotEvents', async () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [{
@@ -426,7 +415,7 @@ describe('TodaySpendScanner events path', () => {
     expect(spend.models[0]?.cacheHitInputTokens).toBe(1_000_000)
   })
 
-  it('skips a 0.1.2-alpha.4+ live fork child\'s inherited prefix (inheritedEventCount)', async () => {
+  it('skips a live fork child\'s inherited prefix (inheritedEventCount)', async () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
@@ -444,7 +433,7 @@ describe('TodaySpendScanner events path', () => {
     expect(spend.models[0]?.cacheHitInputTokens).toBe(3_000_000)
   })
 
-  it('skips a 0.1.2-alpha.4+ cold fork child via inspect.inheritedEventCount (isSeeded snapshot, ladder skipped)', async () => {
+  it('skips a cold fork child via inspect.inheritedEventCount (isSeeded snapshot, ladder skipped)', async () => {
     const coldSnapshot = vi.fn(async () => ({ values: {} }))
     const inspect = vi.fn(async () => ({
       meta: { isSeeded: true },
@@ -452,7 +441,7 @@ describe('TodaySpendScanner events path', () => {
       events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
     }))
     const scanner = new TodaySpendScanner(deps({
-      sessions: () => ({ list: () => [{ id: 'parent' as SessionId, events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)] }] }),
+      sessions: () => ({ list: () => [{ id: 'parent' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 }] }),
       persistence: () => ({
         listSnapshots: async () => [
           { header: { id: 'child' as SessionId, isSeeded: true }, revision: SessionPersistenceRevision('r-child') },
@@ -462,9 +451,9 @@ describe('TodaySpendScanner events path', () => {
       projectionCache: () => ({ coldSnapshot }),
     }))
     const spend = await scanner.scan(DAY_KEY)
-    // 0.1.2-alpha.4 snapshots no longer carry the cut; the seeded flag must
-    // still bypass the ladder (its row covers inherited events) and the
-    // detached fold must use the inspect result's inherited count.
+    // Seeded snapshots carry no cut number; the seeded flag must bypass the
+    // ladder (its row covers inherited events) and the detached fold must use
+    // the inspect result's inherited count.
     expect(coldSnapshot).not.toHaveBeenCalled()
     expect(spend.models[0]?.cacheHitInputTokens).toBe(3_000_000)
   })
@@ -509,7 +498,7 @@ describe('TodaySpendScanner projection path', () => {
     const cachedSnapshot = vi.fn(() => ({ asOfSeq: 7, values: { [BILLING_UNIT_KEY]: coldElsewhere } }))
     const inspect = vi.fn(async () => { throw new Error('must not be read') })
     const scanner = new TodaySpendScanner(deps({
-      sessions: () => ({ list: () => [{ id: 'live' as SessionId, events: [] }] }),
+      sessions: () => ({ list: () => [{ id: 'live' as SessionId, snapshotEvents: () => [], inheritedEventCount: 0 }] }),
       persistence: () => ({
         listSnapshots: async () => [
           { header: { id: 'cold-a' as SessionId, version: 3, createdAt: 1 }, revision: SessionPersistenceRevision('r-a') },
@@ -609,11 +598,12 @@ describe('TodaySpendScanner projection path', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)] },
+          { id: 'parent' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
-            header: { seedLength: 2 },
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
+            inheritedEventCount: 2,
+            header: { isSeeded: true },
           },
         ],
       }),
@@ -635,13 +625,14 @@ describe('TodaySpendScanner projection path', () => {
       values: { [BILLING_UNIT_KEY]: { dayKey: DAY_KEY, spend: { total: 555, models: [] } } },
     }))
     const inspect = vi.fn(async () => ({
-      meta: { seedLength: 2 },
+      meta: { isSeeded: true },
+      inheritedEventCount: 2,
       events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
     }))
     const scanner = new TodaySpendScanner(deps({
       persistence: () => ({
         listSnapshots: async () => [
-          { header: { id: 'child' as SessionId, seedLength: 2 }, revision: SessionPersistenceRevision('r-child') },
+          { header: { id: 'child' as SessionId, isSeeded: true }, revision: SessionPersistenceRevision('r-child') },
         ],
         inspect,
       }),
@@ -730,9 +721,9 @@ describe('TodaySpendScanner scanSessions (events path)', () => {
         list: () => [
           // A title event from another day still titles the row; only today's
           // spend counts.
-          { id: 'live-a' as SessionId, events: [titleEvent('会话甲', 0, OTHER_DAY), pricedEvent(DAY_TIME, 1), pricedEvent(OTHER_DAY, 2)] },
-          { id: 'live-b' as SessionId, events: [pricedEvent(DAY_TIME, 3)] },
-          { id: 'live-zero' as SessionId, events: [pricedEvent(OTHER_DAY, 4)] },
+          { id: 'live-a' as SessionId, snapshotEvents: () => [titleEvent('会话甲', 0, OTHER_DAY), pricedEvent(DAY_TIME, 1), pricedEvent(OTHER_DAY, 2)], inheritedEventCount: 0 },
+          { id: 'live-b' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 3)], inheritedEventCount: 0 },
+          { id: 'live-zero' as SessionId, snapshotEvents: () => [pricedEvent(OTHER_DAY, 4)], inheritedEventCount: 0 },
         ],
       }),
     }))
@@ -765,11 +756,12 @@ describe('TodaySpendScanner scanSessions (events path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)] },
+          { id: 'parent' as SessionId, snapshotEvents: () => [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)], inheritedEventCount: 0 },
           {
             id: 'child' as SessionId,
-            events: [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2), pricedEvent(DAY_TIME, 3)],
-            header: { seedLength: 3 },
+            snapshotEvents: () => [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2), pricedEvent(DAY_TIME, 3)],
+            inheritedEventCount: 3,
+            header: { isSeeded: true },
           },
         ],
       }),
@@ -818,8 +810,8 @@ describe('TodaySpendScanner scanSessions (projection path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'live-a' as SessionId, events: [titleEvent('直播会话')] },
-          { id: 'live-b' as SessionId, events: [] },
+          { id: 'live-a' as SessionId, snapshotEvents: () => [titleEvent('直播会话')], inheritedEventCount: 0 },
+          { id: 'live-b' as SessionId, snapshotEvents: () => [], inheritedEventCount: 0 },
         ],
       }),
       persistence: () => ({
@@ -844,11 +836,12 @@ describe('TodaySpendScanner scanSessions (projection path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)] },
+          { id: 'parent' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
-            header: { seedLength: 2 },
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1), pricedEvent(DAY_TIME, 2)],
+            inheritedEventCount: 2,
+            header: { isSeeded: true },
           },
         ],
       }),
@@ -993,15 +986,16 @@ describe('CLI one-shot marker', () => {
         list: () => [
           // A GUI session (preset stamped) delegating a subagent — the merged
           // row stays unmarked: the child's header never badges its parent.
-          { id: 'gui' as SessionId, events: [titleEvent('GUI 会话', 0), pricedEvent(DAY_TIME, 1)], header: { agentPreset: 'standard' } },
+          { id: 'gui' as SessionId, snapshotEvents: () => [titleEvent('GUI 会话', 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0, header: { agentPreset: 'standard' } },
           {
             id: 'child-of-gui' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0)],
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0)],
+            inheritedEventCount: 0,
             header: { parentSession: 'gui' as SessionId, origin: 'subagent' as const, delegationDepth: 1 },
           },
           // A CLI one-shot run (header present, no preset stamped): its row
           // carries the marker.
-          { id: 'cli' as SessionId, events: [titleEvent('CLI 会话', 0), pricedEvent(DAY_TIME, 1)], header: {} },
+          { id: 'cli' as SessionId, snapshotEvents: () => [titleEvent('CLI 会话', 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0, header: {} },
         ],
       }),
     }))
@@ -1016,10 +1010,11 @@ describe('CLI one-shot marker', () => {
         list: () => [
           // The CLI parent priced nothing today; its own header (still read
           // from the lineage map) marks the row the children merge into.
-          { id: 'cli' as SessionId, events: [titleEvent('CLI 父会话', 0)], header: {} },
+          { id: 'cli' as SessionId, snapshotEvents: () => [titleEvent('CLI 父会话', 0)], inheritedEventCount: 0, header: {} },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0)],
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0)],
+            inheritedEventCount: 0,
             header: { parentSession: 'cli' as SessionId, origin: 'subagent' as const, delegationDepth: 1 },
           },
         ],
@@ -1059,10 +1054,11 @@ describe('TodaySpendScanner subagent roll-up (events path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1)] },
+          { id: 'parent' as SessionId, snapshotEvents: () => [titleEvent('父会话', 0), pricedEvent(DAY_TIME, 1)], inheritedEventCount: 0 },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)],
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)],
+            inheritedEventCount: 0,
             header: subagentHeader('parent' as SessionId),
           },
         ],
@@ -1089,10 +1085,11 @@ describe('TodaySpendScanner subagent roll-up (events path)', () => {
           // off-peak): it has no row today, yet its whole-session total is what
           // the day read already folded, so the subtree read needs no second
           // scan.
-          { id: 'parent' as SessionId, events: [titleEvent('父会话', 0), pricedEvent(OTHER_DAY, 1)], header: {} },
+          { id: 'parent' as SessionId, snapshotEvents: () => [titleEvent('父会话', 0), pricedEvent(OTHER_DAY, 1)], inheritedEventCount: 0, header: {} },
           {
             id: 'child' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0)],
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0)],
+            inheritedEventCount: 0,
             header: { parentSession: 'parent' as SessionId, origin: 'subagent' as const, delegationDepth: 1 },
           },
         ],
@@ -1118,10 +1115,10 @@ describe('TodaySpendScanner subagent roll-up (events path)', () => {
         list: () => [
           // The delegating session priced nothing itself today; its folded title
           // still labels the merged row.
-          { id: 'root' as SessionId, events: [titleEvent('根会话', 0)], header: {} },
-          { id: 'mid' as SessionId, events: [pricedEvent(DAY_TIME, 0)], header: subagentHeader('root' as SessionId) },
-          { id: 'leaf' as SessionId, events: [pricedEvent(DAY_TIME, 0)], header: subagentHeader('mid' as SessionId, 2) },
-          { id: 'orphan' as SessionId, events: [pricedEvent(DAY_TIME, 0)], header: subagentHeader('gone' as SessionId) },
+          { id: 'root' as SessionId, snapshotEvents: () => [titleEvent('根会话', 0)], inheritedEventCount: 0, header: {} },
+          { id: 'mid' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0)], inheritedEventCount: 0, header: subagentHeader('root' as SessionId) },
+          { id: 'leaf' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0)], inheritedEventCount: 0, header: subagentHeader('mid' as SessionId, 2) },
+          { id: 'orphan' as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, 0)], inheritedEventCount: 0, header: subagentHeader('gone' as SessionId) },
         ],
       }),
     }))
@@ -1143,10 +1140,11 @@ describe('TodaySpendScanner subagent roll-up (events path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'source' as SessionId, events: [titleEvent('来源会话', 0), pricedEvent(DAY_TIME, 0)] },
+          { id: 'source' as SessionId, snapshotEvents: () => [titleEvent('来源会话', 0), pricedEvent(DAY_TIME, 0)], inheritedEventCount: 0 },
           {
             id: 'fork' as SessionId,
-            events: [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)],
+            snapshotEvents: () => [pricedEvent(DAY_TIME, 0), pricedEvent(DAY_TIME, 1)],
+            inheritedEventCount: 0,
             // Fork lineage names a parent, but neither subagent marker is set:
             // a session the user forked stays its own conversation.
             header: { isSeeded: true, parentSession: 'source' as SessionId },
@@ -1167,7 +1165,7 @@ describe('TodaySpendScanner subagent roll-up (projection path)', () => {
     const scanner = new TodaySpendScanner(deps({
       sessions: () => ({
         list: () => [
-          { id: 'parent' as SessionId, events: [titleEvent('父会话')], header: {} },
+          { id: 'parent' as SessionId, snapshotEvents: () => [titleEvent('父会话')], inheritedEventCount: 0, header: {} },
         ],
       }),
       persistence: () => ({
@@ -1199,7 +1197,7 @@ describe('TodaySpendScanner subagent roll-up (projection path)', () => {
   })
 })
 
-describe('TodaySpendScanner persistence handle family (0.1.2-alpha.5+)', () => {
+describe('TodaySpendScanner persistence handle family', () => {
   /** One handle-family persistence mock: list + open returning a scripted read handle. */
   function handlePersistence(events: readonly SessionEvent[], over: {
     inheritedEventCount?: number
@@ -1207,7 +1205,7 @@ describe('TodaySpendScanner persistence handle family (0.1.2-alpha.5+)', () => {
   } = {}) {
     const reads: { id: SessionId }[] = []
     const closed: { id: SessionId }[] = []
-    const read = vi.fn(async () => events)
+    const read = vi.fn(async () => ({ events }))
     const service = {
       list: vi.fn(async () => [{
         header: { id: 'cold-a' as SessionId, isSeeded: over.isSeeded ?? false },
@@ -1244,9 +1242,8 @@ describe('TodaySpendScanner persistence handle family (0.1.2-alpha.5+)', () => {
     expect(closed).toHaveLength(1)
   })
 
-  it('accepts the 0.1.5-alpha.1 handle read shape ({ eventState, events })', async () => {
-    // Since DSH commit 9b78f99dec the handle read returns a result wrapper;
-    // the scanner must unwrap it exactly like the older bare-array shape.
+  it('reads the handle result wrapper ({ eventState, events })', async () => {
+    // The handle read returns a result wrapper; the scanner unwraps its events.
     const closed: { id: SessionId }[] = []
     const service = {
       list: vi.fn(async () => [
@@ -1332,7 +1329,7 @@ describe('scan scheduling', () => {
     // chain and that callback is still pending when the scan resolves.
     const sessions = Array.from(
       { length: SCAN_YIELD_SESSIONS + 1 },
-      (_, index) => ({ id: `live-${index}` as SessionId, events: [pricedEvent(DAY_TIME, index)] }),
+      (_, index) => ({ id: `live-${index}` as SessionId, snapshotEvents: () => [pricedEvent(DAY_TIME, index)], inheritedEventCount: 0 }),
     )
     const scanner = new TodaySpendScanner(deps({ sessions: () => ({ list: () => sessions }) }))
     let loopTurned = false

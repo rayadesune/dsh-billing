@@ -25,7 +25,7 @@ const CLIENT_EXTERNALS = new Set([
   '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-store',
   '@deepseek-ai/dsh-client-ui-slots',
-  '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   '@deepseek-ai/dsh-client-locale',
   '@deepseek-ai/dsh-api-remotes',
   '@deepseek-ai/dsh-client-ui-renderer',

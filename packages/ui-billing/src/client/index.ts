@@ -13,8 +13,8 @@ import type {} from '@rayadesu/dsh-llm-billing/remote'
 import type { RemoteResult, TypertRemoteNamespaceMap } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-// The assistant-actions slot row left ui-conversation and now lives in
-// ui-chat (0.1.2-alpha.5); this merge declares it for the register callsite.
+// The assistant-actions list slot is owned by ui-chat (module augmentation);
+// this merge declares it for the register callsite.
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { DeepSeekBalance } from '@rayadesu/dsh-llm-billing/types'
 import { BalanceBadge, type BalanceBadgeInjected } from './BalanceBadge.tsx'
@@ -61,14 +61,9 @@ export async function apply(ctx: ClientContext): Promise<void> {
   // The mounted namespace is read through the explicit service lookup. The
   // property access `ctx.remote.billing` would require the namespace in this
   // fiber's inject list, which deadlocks: this apply mounts that namespace, so
-  // it cannot also wait for it before running.
-  //
-  // Cordis 4.3 (dsh 0.4) names associated service keys with `:`
-  // (`remote:billing`); older runtimes spell the same key with `.`
-  // (`remote.billing`). Read the colon key first and fall back to the legacy
-  // spelling so one build serves every supported dsh line.
-  const readService = (key: string): unknown => (ctx as unknown as { get(name: string): unknown }).get(key)
-  const billing = (readService('remote:billing') ?? readService('remote.billing')) as BillingNamespace | undefined
+  // it cannot also wait for it before running. Cordis 4.3 names associated
+  // service keys with `:` (`remote:billing`).
+  const billing = (ctx as unknown as { get(name: string): unknown }).get('remote:billing') as BillingNamespace | undefined
   if (billing === undefined) {
     throw new Error('ui-billing: billing Remote namespace did not mount')
   }

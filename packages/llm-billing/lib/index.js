@@ -1291,23 +1291,19 @@ var BillingFolder = class {
 * without a seed. A forked session (or any seeded replay) carries that count
 * in its session state; every event with `seq < seedLength` is a copy of an
 * event already billed in that source session, so pricing must skip them or
-* the same model output is counted once per copy. Accepts the durable field
-* of the live-session and handle surfaces (see {@link ForkBoundarySource}).
-* @param source - the session, header slice, or opened handle carrying the
-*   boundary; `undefined` reads as 0.
+* the same model output is counted once per copy.
+* @param source - the session or opened handle carrying the boundary;
+*   `undefined` reads as 0.
 * @returns the inherited-prefix length; 0 for an unseeded session.
 */
 function forkBoundaryOf(source) {
 	if (source === void 0) return 0;
 	const inherited = source.inheritedEventCount;
-	if (inherited !== void 0 && Number.isSafeInteger(inherited)) return inherited;
-	return source.header?.seedLength ?? source.seedLength ?? 0;
+	return inherited !== void 0 && Number.isSafeInteger(inherited) ? inherited : 0;
 }
-/** Whether a durable header marks a fork-inherited (seeded) session across the live-session and handle surfaces. */
+/** Whether a durable header marks a fork-inherited (seeded) session. */
 function isSeededSession(header) {
-	if (header === void 0) return false;
-	if (header.isSeeded === true) return true;
-	return (header.seedLength ?? 0) > 0;
+	return header?.isSeeded === true;
 }
 /**
 * Price one session's complete event log at the official per-model rates,
@@ -1650,7 +1646,7 @@ function billingTodaySpendDefinition(billing, catalog) {
 		key: BILLING_UNIT_KEY,
 		stateVersion: 4,
 		stateSchema: billingUnitSchema,
-		init: (_header, inheritedEventCount) => emptyBillingFoldState(Number(inheritedEventCount ?? 0)),
+		init: (_header, inheritedEventCount) => emptyBillingFoldState(inheritedEventCount ?? 0),
 		apply: (state, event) => applyBillingEvent(state, event, billing, names),
 		wire: {
 			viewSchema: billingUnitSchema,
@@ -1942,37 +1938,22 @@ const COLD_FAILED_CACHE_LIMIT = 1024;
 //#endregion
 //#region lib/types/persistence.js
 /**
-* The persistence seams a cold scan reads through. DSH ships a single
-* persistence runtime family — the handle-based `list` / `open` +
-* `SessionHandle` surface (0.1.2-alpha.5+, the only one the plugin's
-* `^0.2.0-rc.1` peer targets). This module is the only place that knows
-* the handle shape. Split out of `today-spend.ts` so the scan strategies read
-* one shape.
+* The persistence seams a cold scan reads through, targeting the current DSH
+* handle-based surface (`list` / `open` + `SessionHandle`, dsh 0.4). This
+* module is the only place that knows the handle shape; it is split out of
+* `today-spend.ts` so the scan strategies read one shape.
 * @module @rayadesu/dsh-llm-billing/persistence
 */
 /**
-* Read one live session's complete event log across both runtime families.
-* @throws when the session exposes neither the legacy `events` snapshot nor
-*   the newer `snapshotEvents()` reader — an unknown runtime surface must
-*   fail loudly rather than silently price an empty log.
+* Read one live session's complete event log.
+* @param session - the live session to read.
+* @returns the session's full event log.
 */
 function liveSessionEvents(session) {
-	if (session.events !== void 0) return session.events;
-	if (session.snapshotEvents !== void 0) return session.snapshotEvents();
-	throw new Error("llm-billing: session log surface is neither Session.events nor Session.snapshotEvents");
+	return session.snapshotEvents();
 }
 /**
-* Unwrap a handle read across both return shapes.
-* @param read - the handle's read result.
-* @returns the event array.
-*/
-function handleReadEvents(read) {
-	if (Array.isArray(read)) return read;
-	return read.events;
-}
-/**
-* List every stored session snapshot through the handle-based persistence
-* service (`list`).
+* List every stored session snapshot through the persistence service (`list`).
 * @param persistence - the persistence service slice.
 * @returns one snapshot per stored session.
 */
@@ -1981,8 +1962,8 @@ function persistenceListSnapshots(persistence) {
 }
 /**
 * Read one stored session's complete event log and durable inherited boundary
-* through the handle-based persistence service (`open` + handle `read`; the
-* handle is closed after the read). Throws when the session does not exist.
+* through the persistence service (`open` + handle `read`; the handle is closed
+* after the read). Throws when the session does not exist.
 * @param persistence - the persistence service slice.
 * @param id - the stored session to read.
 * @returns the session's complete event log plus its inherited-prefix boundary.
@@ -1990,8 +1971,9 @@ function persistenceListSnapshots(persistence) {
 async function persistenceInspect(persistence, id) {
 	const handle = await persistence.open(id, "read");
 	try {
+		const { events } = await handle.read();
 		return {
-			events: handleReadEvents(await handle.read()),
+			events,
 			seedLength: forkBoundaryOf(handle)
 		};
 	} finally {
@@ -2044,13 +2026,10 @@ async function persistenceInspect(persistence, id) {
 * live-session and handle surfaces — a resumed fork child keeps its original
 * boundary and an unseeded session stays at 0.
 *
-* The live `Session` log surface changed in 0.1.2-alpha.4: `Session.events`
-* was removed and replaced by `Session.snapshotEvents()` / `ownEvents()`, and
-* `SessionHeader.seedLength` moved to `Session.inheritedEventCount` (the
-* opened `SessionHandle` carries it alongside `header`). Reads go through
-* {@link liveSessionEvents} / {@link forkBoundaryOf}, which accept the
-* live-session and handle shapes structurally, so the scanner runs on the
-* older `events` runtime and on the newer `snapshotEvents` runtime.
+* The scanner reads the live session's log through `Session.snapshotEvents()`
+* and its fork boundary through `Session.inheritedEventCount` (the opened
+* `SessionHandle` carries the same count beside `header`), via
+* {@link liveSessionEvents} / {@link forkBoundaryOf}.
 * @module @rayadesu/dsh-llm-billing/today-spend
 */
 /** Max sessions whose folded title is remembered before eviction. */
@@ -2656,12 +2635,10 @@ function evictOldest(map, limit) {
 	if (oldest !== void 0) map.delete(oldest);
 }
 /**
-* Read one session's event log and durable seed boundary: the live
+* Read one session's event log and durable inherited boundary: the live
 * SessionStore first, then the persistence backend for a flushed session
-* (opened directly by id — no header listing). The live-session surface
-* is read structurally across both DSH runtime families — `Session.events`
-* (≤ 0.1.1-rc.2) or `Session.snapshotEvents()` + `Session.inheritedEventCount`
-* (0.1.2-alpha.4+) — via {@link liveSessionEvents} / {@link forkBoundaryOf}.
+* (opened directly by id — no header listing), through
+* {@link liveSessionEvents} / {@link forkBoundaryOf}.
 * @param ctx - plugin context carrying the SessionStore and optional persistence.
 * @param sessionId - the session to read.
 * @returns the session's complete event log plus its inherited-prefix boundary.
@@ -2710,11 +2687,8 @@ const LEGAL_API_KEY = /^[\x21-\x7E]+$/;
 /**
 * Accept one supplied credential, or refuse it as unusable.
 *
-* `dsh-llm` exported this helper through `0.2.2-rc.5` and dropped it in
-* `0.3.0-rc.2` (where `normalizeApiKey` moved to `@deepseek-ai/dsh-credentials`
-* and is not re-exported there either), so the plugin carries the same
-* diagnosis itself: both runtime lines then resolve the import, and the message
-* still names where to fix the setting without echoing any part of a secret.
+* The diagnosis matches the credential seam's own contract without echoing
+* any part of the secret, and names where to fix the setting.
 * @param raw - the credential exactly as supplied.
 * @param pkg - the refusing package name, prefixed to the diagnostic.
 * @param ref - the credential reference the value resolved through.
@@ -2748,7 +2722,7 @@ async function resolveApiKey(ctx, apiKeyRef) {
 	}
 	throw new LlmError(`llm-billing: no API key; store ${apiKeyRef} through the credentials service or export it`, "MISSING_CREDENTIAL");
 }
-/** Optional-service read by string key for services absent from older contexts. */
+/** Optional-service read by string key for the structurally read auth service. */
 function readOptionalService(ctx, key) {
 	return ctx.get(key);
 }
@@ -2764,47 +2738,32 @@ function accountAuthOf(credential) {
 	};
 }
 /**
-* Resolve the signed-in DeepSeek account's credential for the balance endpoint.
-* `deepseekAuth.authorize` is the same path the account model route uses
-* (`billing: 'account'`, the account deployment at the configured base URL);
-* when only the raw account service is mounted, its host-only
-* `resolveRequestCredential` serves the same purpose.
+* Resolve the signed-in DeepSeek account's credential for the balance endpoint
+* through `deepseekAuth.authorize` (the same path the account model route uses:
+* `billing: 'account'`, the account deployment at the configured base URL).
 * @returns the credential headers, or undefined when no account is signed in.
 * @throws {@link LlmError} with code `TRANSPORT` when the account service fails
 *   to release a credential (it was mounted and reported an error).
 */
 async function resolveAccountAuthorization(ctx, baseURL, endpoint, signal) {
 	const auth = readOptionalService(ctx, "deepseekAuth");
-	if (auth !== void 0 && typeof auth.authorize === "function") {
-		let authorization;
-		try {
-			authorization = await auth.authorize({
-				consumer: name,
-				accepts: ["account"],
-				billing: "account",
-				destination: { url: endpoint },
-				connections: { account: { baseURL } }
-			}, signal);
-		} catch (error) {
-			throw LlmError.fromFailure({
-				message: "llm-billing: DeepSeek account credential lookup failed",
-				code: "TRANSPORT"
-			}, { cause: error });
-		}
-		return authorization === void 0 ? void 0 : accountAuthOf(authorization);
-	}
-	const account = readOptionalService(ctx, "deepseekAccount");
-	if (account === void 0 || typeof account.resolveRequestCredential !== "function") return void 0;
-	let credential;
+	if (auth === void 0 || typeof auth.authorize !== "function") return void 0;
+	let authorization;
 	try {
-		credential = await account.resolveRequestCredential(endpoint);
+		authorization = await auth.authorize({
+			consumer: name,
+			accepts: ["account"],
+			billing: "account",
+			destination: { url: endpoint },
+			connections: { account: { baseURL } }
+		}, signal);
 	} catch (error) {
 		throw LlmError.fromFailure({
 			message: "llm-billing: DeepSeek account credential lookup failed",
 			code: "TRANSPORT"
 		}, { cause: error });
 	}
-	return credential === void 0 ? void 0 : accountAuthOf(credential);
+	return authorization === void 0 ? void 0 : accountAuthOf(authorization);
 }
 /**
 * Per-session incremental spend loader over {@link SessionSpendCache}: a
@@ -2932,8 +2891,8 @@ function createTurnSpendsFetcher(ctx, facts) {
 /**
 * Balance loader with a short host-side TTL and a hard request timeout: the
 * credential resolves per call — the configured API key first, and when no
-* API key resolves, the signed-in DeepSeek account's credential (dsh 0.3+
-* `deepseekAuth`) — a fresh snapshot is reused for {@link BALANCE_CACHE_MS}
+* API key resolves, the signed-in DeepSeek account's credential
+* (`deepseekAuth`) — a fresh snapshot is reused for {@link BALANCE_CACHE_MS}
 * (so several badge mounts and several browsers share one `/user/balance`
 * call), concurrent misses coalesce, and `force` bypasses the TTL for the
 * manual refresh. A hung endpoint aborts after {@link BALANCE_TIMEOUT_MS}

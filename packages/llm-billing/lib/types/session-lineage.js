@@ -8,9 +8,9 @@
 export function foldSessionTitle(events) {
     for (let index = events.length - 1; index >= 0; index--) {
         const event = events[index];
-        // `session/title` joined the SessionEvent union after the npm
-        // 0.1.1-rc.2 baseline this package builds against; read its payload
-        // through the structural escape hatch (runtime logs carry it).
+        // `session/title` is stamped by the session-title plugins, which augment
+        // the SessionEvent union outside this package's dependency set; read its
+        // payload through a structural escape hatch so runtime logs still work.
         if (event.type !== 'session/title')
             continue;
         const data = event.data;

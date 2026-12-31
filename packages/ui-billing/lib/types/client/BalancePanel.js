@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
-import { HoverCard, IconQuestionOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives';
+import { HoverCard, IconQuestionOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import { formatSpendSignificant, formatTokens, rowTokens } from "./format.js";
 import { spendBucketsOf, cacheHitPercentOf, tokenBucketsOf } from "./spendBuckets.js";
 import { PLUGIN_VERSION } from "./version.js";

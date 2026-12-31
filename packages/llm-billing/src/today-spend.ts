@@ -42,13 +42,10 @@
  * live-session and handle surfaces — a resumed fork child keeps its original
  * boundary and an unseeded session stays at 0.
  *
- * The live `Session` log surface changed in 0.1.2-alpha.4: `Session.events`
- * was removed and replaced by `Session.snapshotEvents()` / `ownEvents()`, and
- * `SessionHeader.seedLength` moved to `Session.inheritedEventCount` (the
- * opened `SessionHandle` carries it alongside `header`). Reads go through
- * {@link liveSessionEvents} / {@link forkBoundaryOf}, which accept the
- * live-session and handle shapes structurally, so the scanner runs on the
- * older `events` runtime and on the newer `snapshotEvents` runtime.
+ * The scanner reads the live session's log through `Session.snapshotEvents()`
+ * and its fork boundary through `Session.inheritedEventCount` (the opened
+ * `SessionHandle` carries the same count beside `header`), via
+ * {@link liveSessionEvents} / {@link forkBoundaryOf}.
  * @module @rayadesu/dsh-llm-billing/today-spend
  */
 

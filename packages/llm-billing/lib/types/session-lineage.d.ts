@@ -12,20 +12,15 @@ export declare function foldSessionTitle(events: readonly SessionEvent[]): strin
  * Structural slice of a session's durable lineage: the header fields DSH
  * stamps on a delegation child (`origin: 'subagent'`, the delegating session's
  * id, and the depth that survives persistence). All three are read
- * structurally, so the scanner works on every runtime family — a log written
- * before the fields existed simply carries none of them and reads as a
- * top-level session.
+ * structurally, so a log written before the fields existed simply carries none
+ * of them and reads as a top-level session.
  */
 export interface SessionLineage {
     /** The session this one was forked from or delegated by; absent for a top-level session. */
     readonly parentSession?: SessionId;
     /**
      * DSH's session-origin classification (`childSessionMeta` stamps `subagent`).
-     * The 0.3.0 runtime widened the header field to `SessionOrigin = 'subagent' |
-     * 'side' | 'rewind'`; the 0.2.2 line stamps only `subagent` and does not
-     * export the union, so the values are spelled out here and the trailing
-     * `string & {}` keeps a future value assignable instead of reopening the
-     * assignability break this slice had against 0.3.0.
+     * The trailing `string & {}` keeps a future value assignable.
      */
     readonly origin?: 'subagent' | 'side' | 'rewind' | (string & {});
     /** Delegation depth: absent (zero) at the top level, parent depth + 1 for a subagent child. */
@@ -35,8 +30,8 @@ export interface SessionLineage {
      * practice). A CLI/headless one-shot run (`dsh <prompt>`) creates its
      * session through a path that never stamps a preset, so an ABSENT value on a
      * top-level session marks it as spawned outside the GUI. Read structurally
-     * off the durable header, so both runtime families serve it and a
-     * projection-cache-served row (which never re-reads events) still carries it.
+     * off the durable header, so a projection-cache-served row (which never
+     * re-reads events) still carries it.
      */
     readonly agentPreset?: string;
 }

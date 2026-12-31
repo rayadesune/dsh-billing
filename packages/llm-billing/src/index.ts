@@ -160,8 +160,8 @@ const DEFAULT_MODELS: BillingModel[] = [
  * falls back to `$DEEPSEEK_BASE_URL` then the public API, and the pricing
  * table and peak-hour windows fall back to the published DeepSeek rates. When
  * no API key resolves, the balance read falls back to the signed-in DeepSeek
- * account's credential (the `deepseekAuth` service composed on dsh 0.3+), so
- * an account-only profile still shows the balance.
+ * account's credential (`deepseekAuth`), so an account-only profile still
+ * shows the balance.
  */
 export interface Config {
   /** Credential reference (environment-variable name); defaults to `DEEPSEEK_API_KEY`. */
@@ -249,12 +249,10 @@ interface SessionEventsRead {
 }
 
 /**
- * Read one session's event log and durable seed boundary: the live
+ * Read one session's event log and durable inherited boundary: the live
  * SessionStore first, then the persistence backend for a flushed session
- * (opened directly by id — no header listing). The live-session surface
- * is read structurally across both DSH runtime families — `Session.events`
- * (≤ 0.1.1-rc.2) or `Session.snapshotEvents()` + `Session.inheritedEventCount`
- * (0.1.2-alpha.4+) — via {@link liveSessionEvents} / {@link forkBoundaryOf}.
+ * (opened directly by id — no header listing), through
+ * {@link liveSessionEvents} / {@link forkBoundaryOf}.
  * @param ctx - plugin context carrying the SessionStore and optional persistence.
  * @param sessionId - the session to read.
  * @returns the session's complete event log plus its inherited-prefix boundary.
@@ -317,11 +315,8 @@ const LEGAL_API_KEY =
 /**
  * Accept one supplied credential, or refuse it as unusable.
  *
- * `dsh-llm` exported this helper through `0.2.2-rc.5` and dropped it in
- * `0.3.0-rc.2` (where `normalizeApiKey` moved to `@deepseek-ai/dsh-credentials`
- * and is not re-exported there either), so the plugin carries the same
- * diagnosis itself: both runtime lines then resolve the import, and the message
- * still names where to fix the setting without echoing any part of a secret.
+ * The diagnosis matches the credential seam's own contract without echoing
+ * any part of the secret, and names where to fix the setting.
  * @param raw - the credential exactly as supplied.
  * @param pkg - the refusing package name, prefixed to the diagnostic.
  * @param ref - the credential reference the value resolved through.
@@ -372,11 +367,9 @@ async function resolveApiKey(ctx: Context, apiKeyRef: ReturnType<typeof credenti
 }
 
 /**
- * Structural view of the services the account fallback reads. They are
- * composed by dsh 0.3+ (`deepseekAuth`, `deepseekAccount`) and absent on
- * 0.2.2, where the plugin's build line lives, so the plugin reads them
- * structurally instead of importing their types; on 0.2.2 both lookups miss
- * and the balance read fails exactly as it did before (missing API key).
+ * Structural view of `ctx.deepseekAuth` (`@deepseek-ai/dsh-deepseek-auth`),
+ * the credential source the account fallback reads. Keeping it structural
+ * avoids adding the auth plugin as a direct package dependency.
  */
 interface AccountCredentialLike {
   readonly headers: Readonly<Record<string, string>>
@@ -394,11 +387,7 @@ interface DeepSeekAuthServiceLike {
   }, signal?: AbortSignal): Promise<AccountCredentialLike | undefined>
 }
 
-interface DeepSeekAccountServiceLike {
-  resolveRequestCredential(url: string): Promise<AccountCredentialLike | undefined>
-}
-
-/** Optional-service read by string key for services absent from older contexts. */
+/** Optional-service read by string key for the structurally read auth service. */
 function readOptionalService<T>(ctx: Context, key: string): T | undefined {
   return (ctx as unknown as { get(name: string): T | undefined }).get(key)
 }
@@ -417,11 +406,9 @@ function accountAuthOf(credential: AccountCredentialLike): DeepSeekBalanceAuth {
 }
 
 /**
- * Resolve the signed-in DeepSeek account's credential for the balance endpoint.
- * `deepseekAuth.authorize` is the same path the account model route uses
- * (`billing: 'account'`, the account deployment at the configured base URL);
- * when only the raw account service is mounted, its host-only
- * `resolveRequestCredential` serves the same purpose.
+ * Resolve the signed-in DeepSeek account's credential for the balance endpoint
+ * through `deepseekAuth.authorize` (the same path the account model route uses:
+ * `billing: 'account'`, the account deployment at the configured base URL).
  * @returns the credential headers, or undefined when no account is signed in.
  * @throws {@link LlmError} with code `TRANSPORT` when the account service fails
  *   to release a credential (it was mounted and reported an error).
@@ -433,36 +420,23 @@ async function resolveAccountAuthorization(
   signal?: AbortSignal,
 ): Promise<DeepSeekBalanceAuth | undefined> {
   const auth = readOptionalService<DeepSeekAuthServiceLike>(ctx, 'deepseekAuth')
-  if (auth !== undefined && typeof auth.authorize === 'function') {
-    let authorization: AccountCredentialLike | undefined
-    try {
-      authorization = await auth.authorize({
-        consumer: name,
-        accepts: ['account'],
-        billing: 'account',
-        destination: { url: endpoint },
-        connections: { account: { baseURL } },
-      }, signal)
-    } catch (error: unknown) {
-      throw LlmError.fromFailure({
-        message: 'llm-billing: DeepSeek account credential lookup failed',
-        code: 'TRANSPORT',
-      }, { cause: error })
-    }
-    return authorization === undefined ? undefined : accountAuthOf(authorization)
-  }
-  const account = readOptionalService<DeepSeekAccountServiceLike>(ctx, 'deepseekAccount')
-  if (account === undefined || typeof account.resolveRequestCredential !== 'function') return undefined
-  let credential: AccountCredentialLike | undefined
+  if (auth === undefined || typeof auth.authorize !== 'function') return undefined
+  let authorization: AccountCredentialLike | undefined
   try {
-    credential = await account.resolveRequestCredential(endpoint)
+    authorization = await auth.authorize({
+      consumer: name,
+      accepts: ['account'],
+      billing: 'account',
+      destination: { url: endpoint },
+      connections: { account: { baseURL } },
+    }, signal)
   } catch (error: unknown) {
     throw LlmError.fromFailure({
       message: 'llm-billing: DeepSeek account credential lookup failed',
       code: 'TRANSPORT',
     }, { cause: error })
   }
-  return credential === undefined ? undefined : accountAuthOf(credential)
+  return authorization === undefined ? undefined : accountAuthOf(authorization)
 }
 
 /**
@@ -617,8 +591,8 @@ function createTurnSpendsFetcher(
 /**
  * Balance loader with a short host-side TTL and a hard request timeout: the
  * credential resolves per call — the configured API key first, and when no
- * API key resolves, the signed-in DeepSeek account's credential (dsh 0.3+
- * `deepseekAuth`) — a fresh snapshot is reused for {@link BALANCE_CACHE_MS}
+ * API key resolves, the signed-in DeepSeek account's credential
+ * (`deepseekAuth`) — a fresh snapshot is reused for {@link BALANCE_CACHE_MS}
  * (so several badge mounts and several browsers share one `/user/balance`
  * call), concurrent misses coalesce, and `force` bypasses the TTL for the
  * manual refresh. A hung endpoint aborts after {@link BALANCE_TIMEOUT_MS}

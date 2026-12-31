@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useId, useRef, useState, type MutableRefObject } from 'react'
-import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives'
+import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Open state, the two refs, and the shared CSS anchor name of one card dialog. */
 export interface CardDialogSeat {

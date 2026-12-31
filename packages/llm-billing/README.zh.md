@@ -6,7 +6,7 @@
 
 ## 安装
 
-把插件加进组合（一个 `cordis.yml` 行）并给它一个凭据。它先从凭据 seam（或 `apiKeyEnv` 指定的环境变量）解析 API key，再从 `baseURL`、其次 `$DEEPSEEK_BASE_URL`、最后公共 API 解析端点。没有解析到 API key 时，余额读取会兜底使用已登录 DeepSeek 账号的凭据（dsh 0.3+ 装配的 `deepseekAuth` 服务；被拒的账号令牌会通过账号服务失效），因此只登录账号的配置也能显示余额。
+把插件加进组合（一个 `cordis.yml` 行）并给它一个凭据。它先从凭据 seam（或 `apiKeyEnv` 指定的环境变量）解析 API key，再从 `baseURL`、其次 `$DEEPSEEK_BASE_URL`、最后公共 API 解析端点。没有解析到 API key 时，余额读取会兜底使用已登录 DeepSeek 账号的凭据（`deepseekAuth` 服务；被拒的账号令牌会通过账号服务失效），因此只登录账号的配置也能显示余额。
 
 ```yaml
 - id: llm-billing
@@ -45,13 +45,13 @@
 
 ## 分叉会话
 
-分叉会话（DSH 的「分叉会话」）的日志以来源会话事件的逐字节副本开头。若不特殊处理，同一批模型输出会按副本数重复计费：子会话的会话花费会包含继承前缀，今日花费也会在父会话之外再计一次。插件只对会话的**自有事件**计费——分叉边界取自已持久化的会话状态（≤ 0.1.1-rc.2 运行时为 `header.seedLength`；0.1.2-alpha.4+ 运行时为 `Session.inheritedEventCount`（live）／`SessionHandle.inheritedEventCount`（打开的 handle），两者都以结构方式读取）。`billingTodaySpend` 单元本身**带边界**（状态里存着切割点，`apply` 跳过其下事件），因此分叉子会话的 eager 单元直接可用；冷路径对 seeded 会话跳过投影缓存，用持久边界折叠自有事件。因此分叉子会话从分叉后的第一次新交流开始计费（刚分叉的会话花费为零），今日花费对每个模型输出只计一次，同一血缘规则同样覆盖多代分叉与 subagent 分叉（`context: 'fork'` 生成）。边界取自已持久化的值，所以恢复后的分叉子会话保持原边界；而创建时没有 seed 的会话——包括普通会话与冷恢复——不带边界，正常全额计费。
+分叉会话（DSH 的「分叉会话」）的日志以来源会话事件的逐字节副本开头。若不特殊处理，同一批模型输出会按副本数重复计费：子会话的会话花费会包含继承前缀，今日花费也会在父会话之外再计一次。插件只对会话的**自有事件**计费——dsh 0.4 运行时下分叉边界是 `Session.inheritedEventCount`（live）／`SessionHandle.inheritedEventCount`（打开的 handle），`header.isSeeded` 标记分叉血缘。`billingTodaySpend` 单元本身**带边界**（状态里存着切割点，`apply` 跳过其下事件），因此分叉子会话的 eager 单元直接可用；冷路径对 seeded 会话跳过投影缓存，用持久边界折叠自有事件。因此分叉子会话从分叉后的第一次新交流开始计费（刚分叉的会话花费为零），今日花费对每个模型输出只计一次，同一血缘规则同样覆盖多代分叉与 subagent 分叉（`context: 'fork'` 生成）。边界取自已持久化的值，所以恢复后的分叉子会话保持原边界；而创建时没有 seed 的会话——包括普通会话与冷恢复——不带边界，正常全额计费。
 
 ## 运行时兼容性
 
-0.1.2-alpha.4 起，DSH 把 live `Session` 的日志读取表面从 `Session.events` 改为 `Session.snapshotEvents()`（无参 = 当前全量日志）与 `Session.ownEvents()`，并把 `SessionHeader.seedLength` 移至 `Session.inheritedEventCount`（live）／`SessionHandle.inheritedEventCount`（持久化侧 `open(id, 'read')` 返回的 handle）。插件的所有日志读取都走结构适配器 `liveSessionEvents` / `forkBoundaryOf` / `isSeededSession`：live 表面是保留两代形状的那一个——`liveSessionEvents` 同时接受 ≤ 0.1.1-rc.2 的 `events` 快照与 0.1.2-alpha.4+ 的 `snapshotEvents()` 读取器——而 `forkBoundaryOf` 优先用精确的 `inheritedEventCount`（live 或 handle），否则回退到持久化的 `header.seedLength`，因此 npm 发布基线（`^0.2.0-rc.1`）与超前于它的 monorepo 运行时代码均无需改动即可工作。遇到两种形状都没有的未知运行时表面时，插件会显式失败而不是静默按零花费计价。排行的血缘读取同样以结构方式完成：header 里既没有 `origin: 'subagent'` 也没有非零 `delegationDepth` 的会话（旧日志，或创建时就没有这两个字段的会话）直接视作顶层会话、保留自己一行。
+插件面向 dsh 0.4（`@deepseek-ai/dsh*` `^0.4.0-rc.2 || ^0.4.1-alpha.1`）；不再支持更早的 dsh 线。live session 通过 `Session.snapshotEvents()` 与 `Session.inheritedEventCount` 读取（`liveSessionEvents` / `forkBoundaryOf` / `isSeededSession`）；排行的血缘读取同样以结构方式完成：header 里既没有 `origin: 'subagent'` 也没有非零 `delegationDepth` 的会话直接视作顶层会话、保留自己一行。
 
-持久化服务现在是「仅 handle」一面：提供 `open(id, 'read')` + `SessionHandle.read()` / `list()`（DSH 0.1.2-alpha.5+，正是插件 `^0.2.0-rc.1` peer 目标的那一族）。扫描器只走这一面：`persistenceListSnapshots` 就是对 `list()` 的薄封装，`persistenceInspect` 打开 handle、读取、并在 `finally` 里关闭（因此无论读取成功与否，handle 总会关闭）。旧的 `inspect(id)` / `listSnapshots()` 表面已删除（Item 7），生产现在只服务 handle 这一族。`SessionHandle.read()` 本身仍有两代返回形状——最初返回裸事件数组，DSH `9b78f99dec`（0.1.5-alpha.1）起返回 `{ eventState, events }`；`handleReadEvents` 同时接受两种形状，冷读因此不受该代际变更影响。
+持久化服务是 handle 化的：`open(id, 'read')` + `SessionHandle.read()` / `list()`。扫描器只走这一面：`persistenceListSnapshots` 就是对 `list()` 的薄封装，`persistenceInspect` 打开 handle、读取 `{ eventState, events }`、并在 `finally` 里关闭（因此无论读取成功与否，handle 总会关闭）。
 
 投影缓存的读取同样对准当前 seam：`cachedSnapshot(header, keys)`（零 I/O，只读 wire 行）。它的前身——自己读日志的异步 `coldSnapshot(id)`——已不存在，插件不再依赖它。
 
@@ -59,7 +59,7 @@
 
 | 字段 | 默认 | 含义 |
 | --- | --- | --- |
-| `apiKeyEnv` | `DEEPSEEK_API_KEY` | 每次调用时解析的凭据引用（环境变量）名；没有解析到 key 时，余额读取兜底使用已登录的 DeepSeek 账号（dsh 0.3+）。 |
+| `apiKeyEnv` | `DEEPSEEK_API_KEY` | 每次调用时解析的凭据引用（环境变量）名；没有解析到 key 时，余额读取兜底使用已登录的 DeepSeek 账号。 |
 | `baseURL` | `$DEEPSEEK_BASE_URL`，其次 `https://api.deepseek.com` | 端点基础地址；会追加 `/user/balance`。 |
 | `models` | V4.1 Flash（`deepseek-flash`）+ V4 Flash + V4 Pro + V4 Flash Vision Exp + MiMo-V2.5/V2.6 系列 | 展示用的模型行，按展示顺序；与 DSH `llm-deepseek` 目录对齐（另保留已退役的 `deepseek-v4.1-flash-expires-on-0910` 预览 id，让历史日志仍有可读标签）。 |
 | `billing.peakHours` | 09:00–12:00、14:00–18:00（北京，仅工作日） | 高峰时段窗口，仅周一至周五适用；周末与其余时段均为低谷。 |

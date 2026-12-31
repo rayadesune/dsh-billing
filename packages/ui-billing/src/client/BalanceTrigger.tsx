@@ -5,7 +5,7 @@
  * "API" prefix, since the chip is narrow); the spend line arrives precomputed
  * from the parent carrying the PANEL's `label.todaySpend`.
  */
-import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { NS } from './locales.ts'
 import css from './BalanceBadge.module.css'

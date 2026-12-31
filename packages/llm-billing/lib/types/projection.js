@@ -90,7 +90,7 @@ export function billingTodaySpendDefinition(billing, catalog) {
         // keep the superseded rates: bumping discards them and refolds.
         stateVersion: 4,
         stateSchema: billingUnitSchema,
-        init: (_header, inheritedEventCount) => emptyBillingFoldState(Number(inheritedEventCount ?? 0)),
+        init: (_header, inheritedEventCount) => emptyBillingFoldState(inheritedEventCount ?? 0),
         apply: (state, event) => applyBillingEvent(state, event, billing, names),
         wire: { viewSchema: billingUnitSchema, view: state => state },
     };

@@ -6,7 +6,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
  * "API" prefix, since the chip is narrow); the spend line arrives precomputed
  * from the parent carrying the PANEL's `label.todaySpend`.
  */
-import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives';
+import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import css from './BalanceBadge.module.css';
 /**
  * The badge button: balance line, spend line, and the open-state chevron. With

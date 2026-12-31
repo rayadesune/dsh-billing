@@ -31,7 +31,7 @@ function legacyPersistence(legacy: {
       return {
         header: read.meta,
         inheritedEventCount: read.inheritedEventCount,
-        read: async () => read.events,
+        read: async () => ({ events: read.events }),
         close: async () => {},
       }
     },
@@ -263,7 +263,7 @@ describe('apply / balance cache', () => {
 })
 
 describe('apply / balance account fallback', () => {
-  /** Provide a service absent from the 0.2.2 build-line context typings. */
+  /** Provide a service absent from the Context typings. */
   function provideService(ctx: Context, key: string, service: unknown): void {
     (ctx as unknown as { provide(name: string, value: unknown): void }).provide(key, service)
   }
@@ -320,21 +320,6 @@ describe('apply / balance account fallback', () => {
     await ctx.fiber.dispose()
   })
 
-  it('falls back to the raw account service when deepseekAuth is not composed', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(200, VALID_WIRE))
-    const resolveRequestCredential = vi.fn(async () => ({
-      headers: { 'x-dsh-auth-token': 'direct-token' },
-    }))
-    const ctx = new Context()
-    ctx.provide('credentials', { resolve: async () => undefined } as never)
-    provideService(ctx, 'deepseekAccount', { resolveRequestCredential })
-    applyBilling(ctx, {})
-    const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
-    await expect(gateway.getBalance()).resolves.toEqual(VALID_PUBLIC)
-    expect(resolveRequestCredential).toHaveBeenCalledWith('https://api.deepseek.com/user/balance')
-    await ctx.fiber.dispose()
-  })
-
   it('invalidates the account credential after HTTP 401 and names the account hint', async () => {
     const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(401, {}))
     const reject = vi.fn(async () => {})
@@ -353,7 +338,7 @@ describe('apply / balance account fallback', () => {
     await ctx.fiber.dispose()
   })
 
-  it('reports a missing credential when neither an API key nor an account is available', async () => {
+  it('falls back to the MISSING_CREDENTIAL path when deepseekAuth has no account credential', async () => {
     const spy = vi.spyOn(globalThis, 'fetch')
     const authorize = vi.fn(async () => undefined)
     const ctx = new Context()
@@ -426,11 +411,12 @@ describe('apply / today spend', () => {
     const ctx = new Context()
     const sessions = [
       // Born three days ago: its spend can span more than today.
-      { id: 'session-parent' as SessionId, events: [pricedEvent(0)], header: { createdAt: Date.now() - 3 * 86_400_000 } },
+      { id: 'session-parent' as SessionId, snapshotEvents: () => [pricedEvent(0)], inheritedEventCount: 0, header: { createdAt: Date.now() - 3 * 86_400_000 } },
       // No resolvable creation instant: an unproven crossing reads as `false`.
       {
         id: 'session-child' as SessionId,
-        events: [pricedEvent(0)],
+        snapshotEvents: () => [pricedEvent(0)],
+        inheritedEventCount: 0,
         header: { parentSession: 'session-parent' as SessionId, origin: 'subagent', delegationDepth: 1 },
       },
     ]
@@ -504,7 +490,7 @@ describe('apply / today spend', () => {
   it('counts live sessions first and does not double-count them through persistence', async () => {
     const ctx = new Context()
     ctx.provide('sessions', {
-      list: () => [{ id: 'session-live', events: [pricedEvent(0)] }],
+      list: () => [{ id: 'session-live', snapshotEvents: () => [pricedEvent(0)], inheritedEventCount: 0 }],
     } as never)
     ctx.provide('sessionPersistence', legacyPersistence({
       listSnapshots: async () => [
@@ -660,7 +646,8 @@ describe('apply / session spend cache', () => {
     ctx.provide('sessionPersistence', legacyPersistence({
       listSnapshots: async () => [],
       inspect: async () => ({
-        meta: { seedLength: 2 },
+        meta: { isSeeded: true },
+        inheritedEventCount: 2,
         events: [pricedEvent(0), pricedEvent(1), pricedEvent(2)],
       }),
     }) as never)
@@ -677,7 +664,7 @@ describe('apply / session spend cache', () => {
     const events = [pricedEvent(0), pricedEvent(1), pricedEvent(2)]
     ctx.provide('sessionPersistence', legacyPersistence({
       listSnapshots: async () => [],
-      inspect: async () => ({ meta: { seedLength: 2 }, events }),
+      inspect: async () => ({ meta: { isSeeded: true }, inheritedEventCount: 2, events }),
     }) as never)
     applyBilling(ctx, {})
     const gateway = ctx.get('billing') as unknown as DeepSeekBalanceGateway
@@ -688,9 +675,8 @@ describe('apply / session spend cache', () => {
     await ctx.fiber.dispose()
   })
 
-  it('reads a 0.1.2-alpha.4+ live session through snapshotEvents instead of Session.events', async () => {
+  it('reads a live session through snapshotEvents', async () => {
     const ctx = new Context()
-    // The newer Session exposes no `events` property; only snapshotEvents.
     ctx.provide('sessions', {
       get: () => ({
         id: 'session-live',
@@ -706,7 +692,7 @@ describe('apply / session spend cache', () => {
     await ctx.fiber.dispose()
   })
 
-  it('bills a 0.1.2-alpha.4+ live fork child from its own events only (inheritedEventCount)', async () => {
+  it('bills a live fork child from its own events only (inheritedEventCount)', async () => {
     const ctx = new Context()
     ctx.provide('sessions', {
       get: () => ({
@@ -724,7 +710,7 @@ describe('apply / session spend cache', () => {
     await ctx.fiber.dispose()
   })
 
-  it('aggregates today\'s spend for a 0.1.2-alpha.4+ live session on the events path', async () => {
+  it('aggregates today\'s spend for a live session on the events path', async () => {
     const ctx = new Context()
     ctx.provide('sessions', {
       list: () => [{

@@ -220,40 +220,26 @@ describe('isPeak', () => {
 })
 
 describe('forkBoundaryOf', () => {
-  it('returns 0 for a missing header or an unseeded session', () => {
+  it('returns 0 for a missing handle or an unseeded session', () => {
     expect(forkBoundaryOf(undefined)).toBe(0)
     expect(forkBoundaryOf({})).toBe(0)
-    expect(forkBoundaryOf({ seedLength: undefined })).toBe(0)
     expect(forkBoundaryOf({ inheritedEventCount: 0 })).toBe(0)
   })
 
-  it('returns the durable inherited-prefix length when the header carries seedLength', () => {
-    expect(forkBoundaryOf({ seedLength: 7 })).toBe(7)
-  })
-
-  it('reads the boundary from every runtime family shape', () => {
-    // 0.1.2-alpha.4+ Session / SessionHandle: the exact cut is a top-level field.
+  it('returns the durable inherited-prefix length', () => {
     expect(forkBoundaryOf({ inheritedEventCount: 3 })).toBe(3)
-    // ≤ 0.1.1-rc.2 live-session header: the cut lived on the durable header.
-    expect(forkBoundaryOf({ header: { seedLength: 4 } })).toBe(4)
-    // The durable header slice and the top-level seedLength are equivalent fallbacks.
-    expect(forkBoundaryOf({ seedLength: 5 })).toBe(5)
+    expect(forkBoundaryOf({ inheritedEventCount: 9, header: { isSeeded: true } })).toBe(9)
   })
 
-  it('prefers the newer inherited count over legacy header fields', () => {
-    expect(forkBoundaryOf({ inheritedEventCount: 9, header: { seedLength: 2 }, seedLength: 4 }))
-      .toBe(9)
+  it('ignores a non-integer inherited count', () => {
+    expect(forkBoundaryOf({ inheritedEventCount: Number.NaN })).toBe(0)
   })
 })
 
 describe('isSeededSession', () => {
-  it('recognizes a seeded session on both runtime families', () => {
-    // 0.1.2-alpha.4+ snapshot header: boolean only.
+  it('reads the durable seeded flag', () => {
     expect(isSeededSession({ isSeeded: true })).toBe(true)
     expect(isSeededSession({ isSeeded: false })).toBe(false)
-    // ≤ 0.1.1-rc.2 snapshot header: nonzero seedLength marked the fork cut.
-    expect(isSeededSession({ seedLength: 2 })).toBe(true)
-    expect(isSeededSession({ seedLength: 0 })).toBe(false)
     expect(isSeededSession({})).toBe(false)
     expect(isSeededSession(undefined)).toBe(false)
   })

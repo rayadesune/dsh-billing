@@ -18,6 +18,10 @@ import { join } from 'node:path'
 
 type BundleRegistration = {
   id: string
+  /** Present on a lazy chunk registration; the main bundle omits it. */
+  chunk?: string
+  /** Relative chunk specifiers a main bundle requires; informational here. */
+  deps?: readonly string[]
   factory: (require: (specifier: string) => unknown) => unknown
 }
 
@@ -55,7 +59,7 @@ if (typeof window !== 'undefined' && typeof window.localStorage === 'undefined')
   }
 }
 
-// jsdom has no ResizeObserver; the 0.1.7 Tooltip holds its bubble hidden until
+// jsdom has no ResizeObserver; the Tooltip holds its bubble hidden until
 // an observer callback reports the laid-out border box. Synchronously report a
 // plausible size so bubbles render immediately under testing-library.
 if (typeof window !== 'undefined' && typeof globalThis.ResizeObserver === 'undefined') {
@@ -82,6 +86,8 @@ if (typeof window !== 'undefined') {
     join(process.cwd(), 'packages/ui-billing/tests/module-loader.setup.ts'),
   )
   const bundleExports: Record<string, unknown> = {}
+  /** Lazy chunk exports keyed by bundle id then relative specifier (`./client.x.js`). */
+  const chunkExports = new Map<string, Map<string, unknown>>()
   window.__DSH_BUNDLE_EXPORTS__ = bundleExports
   // The locale bundle renders through two primitives components, but its
   // package cannot be required natively: lib/index.js imports .module.css
@@ -95,6 +101,16 @@ if (typeof window !== 'undefined') {
     load(registration) {
       const requireFn: BundleRequire = (specifier: string): unknown => {
         if (specifier === '@deepseek-ai/dsh-client-ui-primitives') return primitivesStub
+        // DSH 0.4 bundles split shared runtime/language chunks into sibling
+        // registrations of the same id; the main factory requires them by
+        // relative file name (`./client.rolldown-runtime.js`).
+        if (specifier.startsWith('./')) {
+          const chunks = chunkExports.get(registration.id)
+          if (chunks?.has(specifier)) return chunks.get(specifier)
+          const resolved = chunks?.get(specifier.slice(2))
+          if (resolved !== undefined || chunks?.has(specifier.slice(2)) === true) return resolved
+          return requireFromUiBilling(specifier)
+        }
         // A bundle requiring another client bundle resolves to the already
         // registered exports (loader ids are package names; the caller may
         // spell the /client subpath).
@@ -113,7 +129,18 @@ if (typeof window !== 'undefined') {
         return resolved
       }
       requireFn.asset = (specifier: string): string => specifier
-      bundleExports[registration.id] = registration.factory(requireFn)
+      const exportsValue = registration.factory(requireFn)
+      if (registration.chunk !== undefined) {
+        let chunks = chunkExports.get(registration.id)
+        if (chunks === undefined) {
+          chunks = new Map()
+          chunkExports.set(registration.id, chunks)
+        }
+        chunks.set(`./${registration.chunk}`, exportsValue)
+        chunks.set(registration.chunk, exportsValue)
+        return
+      }
+      bundleExports[registration.id] = exportsValue
     },
   }
 }

@@ -15,7 +15,7 @@
  * @module @rayadesu/dsh-client-ui-billing/useCardDialog
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives';
+import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client';
 /**
  * Own the card's open state and dismissal; placement is CSS-only.
  * @returns the seat; spread `anchorName` onto the trigger and the portaled panel.

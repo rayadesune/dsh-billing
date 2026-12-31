@@ -129,8 +129,8 @@ export function billingTodaySpendDefinition(
     // keep the superseded rates: bumping discards them and refolds.
     stateVersion: 4,
     stateSchema: billingUnitSchema,
-    init: (_header?: SessionHeader, inheritedEventCount?: SessionLogOffset) =>
-      emptyBillingFoldState(Number(inheritedEventCount ?? 0)),
+    init: (_header: SessionHeader, inheritedEventCount: SessionLogOffset) =>
+      emptyBillingFoldState(inheritedEventCount ?? 0),
     apply: (state, event) => applyBillingEvent(state, event, billing, names),
     wire: { viewSchema: billingUnitSchema, view: state => state },
   }
@@ -139,10 +139,10 @@ export function billingTodaySpendDefinition(
 /** The fold halves of a billing unit, as the detached cold recipes call them. */
 export interface BillingUnitFold {
   /**
-   * Initial state for the empty log. DSH ≤ 0.1.1-rc.2 declared `init()` with
-   * no parameters; 0.1.2-alpha.5+ passes the Session header and inherited
-   * count. Detached folds call it with no arguments and apply the boundary
-   * themselves (see {@link foldOwnBilling}), so both call shapes stay valid.
+   * Initial state for the empty log. The projection registry passes the
+   * Session header and inherited count; detached folds call it with no
+   * arguments and apply the boundary themselves (see {@link foldOwnBilling}),
+   * so both call shapes stay valid.
    */
   init(...metadata: never[]): BillingUnitState
   /** Pure transition: previous state + one committed event → next state. */

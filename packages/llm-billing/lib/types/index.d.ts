@@ -48,8 +48,8 @@ export interface BillingModel {
  * falls back to `$DEEPSEEK_BASE_URL` then the public API, and the pricing
  * table and peak-hour windows fall back to the published DeepSeek rates. When
  * no API key resolves, the balance read falls back to the signed-in DeepSeek
- * account's credential (the `deepseekAuth` service composed on dsh 0.3+), so
- * an account-only profile still shows the balance.
+ * account's credential (`deepseekAuth`), so an account-only profile still
+ * shows the balance.
  */
 export interface Config {
     /** Credential reference (environment-variable name); defaults to `DEEPSEEK_API_KEY`. */

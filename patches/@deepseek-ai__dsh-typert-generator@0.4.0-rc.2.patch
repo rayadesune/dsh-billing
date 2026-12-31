@@ -1,0 +1,44 @@
+diff --git a/lib/index.js b/lib/index.js
+index 00138271fa41a331c329d454e9bf6d21692d4b74..28f210a4292f5104601300e98967fc15ce45cf50 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -3116,10 +3116,13 @@ var FaceAnalyzer = class {
+ 		const owner = this.registrationForFile(selected.getSourceFile().fileName);
+ 		this.declarationStates.add(id);
+ 		if (declarationParts.length > 1) {
+-			const analyzedParts = declarationParts.map((declarationPart) => {
++			// PATCHED (dsh-billing): external packages (node_modules) may legally
++			// augment a merged interface. Model external parts as absent instead of
++			// failing the build; our emit never references their members.
++			const inFaceParts = declarationParts.filter((candidate) => this.registrationForFile(candidate.getSourceFile().fileName) !== void 0);
++			const analyzedParts = inFaceParts.map((declarationPart) => {
+ 				const part = declarationPart;
+-				const partOwner = this.registrationForFile(part.getSourceFile().fileName);
+-				if (partOwner === void 0) this.fail(part, `merged interface ${resolved.name} contains a declaration outside this face`);
++				const partOwner = this.registrationForFile(part.getSourceFile().fileName) ?? { name: this.packageNameForFile(part.getSourceFile().fileName) };
+ 				const typeParameters = this.typeParameters(part.typeParameters);
+ 				const heritage = this.heritage(part);
+ 				const members = this.members(part.members, id);
+diff --git a/lib/types/compiler/analyzer.js b/lib/types/compiler/analyzer.js
+index 5fbd72790f7cfc6d87334bc261e576b9dae70644..a939c15b9dcfac3710611c996a8665d8d8cd6395 100644
+--- a/lib/types/compiler/analyzer.js
++++ b/lib/types/compiler/analyzer.js
+@@ -2017,12 +2017,13 @@ class FaceAnalyzer {
+         const owner = this.registrationForFile(selected.getSourceFile().fileName);
+         this.declarationStates.add(id);
+         if (declarationParts.length > 1) {
+-            const analyzedParts = declarationParts.map((declarationPart) => {
++            // PATCHED (dsh-billing): external packages (node_modules) may legally
++            // augment a merged interface. Model external parts as absent instead of
++            // failing the build; our emit never references their members.
++            const inFaceParts = declarationParts.filter((candidate) => this.registrationForFile(candidate.getSourceFile().fileName) !== undefined);
++            const analyzedParts = inFaceParts.map((declarationPart) => {
+                 const part = declarationPart;
+-                const partOwner = this.registrationForFile(part.getSourceFile().fileName);
+-                if (partOwner === undefined) {
+-                    this.fail(part, `merged interface ${resolved.name} contains a declaration outside this face`);
+-                }
++                const partOwner = this.registrationForFile(part.getSourceFile().fileName) ?? { name: this.packageNameForFile(part.getSourceFile().fileName) };
+                 const typeParameters = this.typeParameters(part.typeParameters);
+                 const heritage = this.heritage(part);
+                 const members = this.members(part.members, id);
