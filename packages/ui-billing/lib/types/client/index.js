@@ -8,7 +8,7 @@ import { browserBalanceDayStorage, createBalanceDayTracker } from "./balanceDay.
 import { SpendCard } from "./SpendCard.js";
 import { TurnCostAction } from "./TurnCostAction.js";
 import { createTurnCostStore } from "./turnCostStore.js";
-import { en, NS, zh } from "./locales.js";
+import { de, en, es, fr, ja, NS, pt, ru, zh } from "./locales.js";
 export { createTurnCostStore, TURN_COST_STORE_LIMIT } from "./turnCostStore.js";
 /** Services required for locale registration, the Remote face, and the three slot entries. */
 export const inject = ['slots', 'locale', 'remote'];
@@ -36,7 +36,7 @@ export async function apply(ctx) {
     if (billing === undefined) {
         throw new Error('ui-billing: billing Remote namespace did not mount');
     }
-    ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-billing: dictionaries');
+    ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-billing: dictionaries');
     // The injected face is built ONCE so its function identities stay stable:
     // the badge's and the pill's fetch effects list these functions as
     // dependencies, so a per-call rebuild would re-trigger the mount fetch on

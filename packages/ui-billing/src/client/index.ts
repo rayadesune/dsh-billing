@@ -22,7 +22,7 @@ import { browserBalanceDayStorage, createBalanceDayTracker } from './balanceDay.
 import { SpendCard } from './SpendCard.tsx'
 import { TurnCostAction, type TurnCostActionInjected } from './TurnCostAction.tsx'
 import { createTurnCostStore } from './turnCostStore.ts'
-import { en, NS, zh, type BillingKey } from './locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru, zh, type BillingKey } from './locales.ts'
 
 export type { BalanceBadgeInjected, BalanceBadgeProps } from './BalanceBadge.tsx'
 export type { SpendCardInjected, SpendCardProps } from './SpendCard.tsx'
@@ -67,7 +67,7 @@ export async function apply(ctx: ClientContext): Promise<void> {
   if (billing === undefined) {
     throw new Error('ui-billing: billing Remote namespace did not mount')
   }
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-billing: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-billing: dictionaries')
 
   // The injected face is built ONCE so its function identities stay stable:
   // the badge's and the pill's fetch effects list these functions as

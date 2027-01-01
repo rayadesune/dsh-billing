@@ -38,6 +38,18 @@ export declare const zh: {
 };
 /** English dictionary, key-identical to the Chinese source of truth. */
 export declare const en: Record<BillingKey, string>;
+/** Japanese dictionary, key-identical to the Chinese source of truth. */
+export declare const ja: Record<BillingKey, string>;
+/** Spanish dictionary, key-identical to the Chinese source of truth. */
+export declare const es: Record<BillingKey, string>;
+/** French dictionary, key-identical to the Chinese source of truth. */
+export declare const fr: Record<BillingKey, string>;
+/** German dictionary, key-identical to the Chinese source of truth. */
+export declare const de: Record<BillingKey, string>;
+/** Russian dictionary, key-identical to the Chinese source of truth. */
+export declare const ru: Record<BillingKey, string>;
+/** Portuguese dictionary, key-identical to the Chinese source of truth. */
+export declare const pt: Record<BillingKey, string>;
 /** Key domain of the `billing` namespace (zh is the source of truth). */
 export type BillingKey = keyof typeof zh;
 //# sourceMappingURL=locales.d.ts.map
