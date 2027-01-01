@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "计费",
-    "description": "在 DeepSeek Harness 中显示 DeepSeek 账号余额、今日与会话花费、每轮开销和会话花费排行。",
+    "description": "在会话头部显示 DeepSeek 余额与今日花费，在每条回复下显示本轮开销，在输入框旁显示当前对话花费，并可从头部徽标打开排行面板。余额读取需要 DeepSeek API key 或已登录的 DeepSeek 账号；花费金额是按已记录用量估算的。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

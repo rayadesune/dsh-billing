@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This browser plugin adds a session-header chip for the DeepSeek account balance and today's spend, a detail panel with today's bucket breakdown and session ranking, a turn-cost amount at the end of each completed turn, and a composer pill for this conversation's spend including delegated subagents. It mounts the `billing` Remote from [@rayadesu/dsh-llm-billing](../llm-billing/README.md) and updates conversation spend live from the `billingTodaySpend` projection. The balance is read from `/user/balance`; spend amounts are estimates. Most users get it through the [@rayadesu/dsh-billing](../../README.md) bundle.
+The browser interface shows the DeepSeek account balance and today's spend in the session header, today's tokens and spend with a session ranking in the detail panel, each completed turn's estimated cost, and the current conversation's spend including delegated subagents beside the composer. Conversation spend updates live, and the balance refreshes while the page is visible. Balance reads need a DeepSeek API key or a signed-in DeepSeek account, and spend amounts are estimates. Most users install the [@rayadesu/dsh-billing](../../README.md) bundle, which mounts this interface with the [@rayadesu/dsh-llm-billing](../llm-billing/README.md) data source.
 
 ## Table of Contents
 

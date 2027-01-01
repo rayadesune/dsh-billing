@@ -1,5 +1,5 @@
 ---
-description: "Adds a DeepSeek account balance chip, today's and conversation spend, turn cost, and a session-spend ranking to DeepSeek Harness."
+description: "Shows DeepSeek balance and today's spend, per-turn cost, conversation spend, and a session ranking in the DeepSeek Harness session header and composer."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This bundle adds a DeepSeek balance and spend display to DeepSeek Harness: a session-header chip with the remaining balance and today's spend, a detail panel with a session-spend ranking, a per-turn cost, and a composer spend pill. Install it into a dsh 0.4 profile with one command; the balance reads `/user/balance` when an API key or a signed-in DeepSeek account is available. Spend figures are estimates priced from recorded session usage at published peak and off-peak rates, not billing statements.
+This bundle adds a DeepSeek balance and spend display to DeepSeek Harness: a session-header chip with the remaining balance and today's spend, a detail panel with a session-spend ranking, a per-turn cost, and a composer spend pill. No shipped dsh profile includes it; add it to a dsh 0.4 profile with one `dsh plugin` command and remove it the same way. The balance reads `/user/balance` with an API key or a signed-in DeepSeek account; spend figures are estimates priced from recorded usage, not billing statements.
 
 ## Table of Contents
 
@@ -43,7 +43,7 @@ The bundle treats both plugin packages as regular dependencies, so one install p
 - **Turn cost** — each completed turn's estimated amount at the end of the message actions row.
 - **Composer spend pill** — this conversation's spend, including delegated subagent sessions, with a bucket breakdown card.
 
-The detail document with previews is [docs/DETAIL.md](docs/DETAIL.md).
+Feature preview: [docs/DETAIL.md](docs/DETAIL.md).
 
 -----
 

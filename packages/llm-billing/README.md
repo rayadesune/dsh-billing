@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This host plugin lets DeepSeek Harness show the real DeepSeek account balance and estimated session, turn, and day spend. It reads `/user/balance` with the configured API key or, when none is available, the signed-in DeepSeek account's credential, and prices recorded usage with the published peak and off-peak table. It exposes the `billing` Remote and registers the `billingTodaySpend` projection unit for the browser half. Most users get it through the [@rayadesu/dsh-billing](../../README.md) bundle.
+This package provides the DeepSeek account balance and estimated session, turn, and day spend read by the DeepSeek Harness billing surfaces. It reads `/user/balance` with the configured API key or, when none is available, the signed-in DeepSeek account's credential, and prices recorded usage with the published peak and off-peak table. Other host plugins can consume its `billing` Remote and `billingTodaySpend` projection. Most users install the [@rayadesu/dsh-billing](../../README.md) bundle, which mounts this package with the browser surfaces.
 
 ## Table of Contents
 

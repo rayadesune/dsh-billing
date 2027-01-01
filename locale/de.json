@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Abrechnung",
-    "description": "Zeigt in DeepSeek Harness das DeepSeek-Kontoguthaben, die heutigen und Sitzungsausgaben, die Kosten pro Runde und eine Rangliste der Sitzungsausgaben an.",
+    "description": "Zeigt in der Sitzungskopfzeile das DeepSeek-Guthaben und die heutigen Ausgaben, unter jeder Antwort die Kosten der Runde und neben dem Eingabefeld die Ausgaben dieses Gesprächs; das Kopfzeilen-Abzeichen öffnet eine Rangliste. Für den Guthabenabruf sind ein DeepSeek-API-Schlüssel oder ein angemeldetes DeepSeek-Konto nötig; Ausgaben sind Schätzungen aus aufgezeichnetem Verbrauch.",
     "detail": "docs/DETAIL.md"
   }
 }

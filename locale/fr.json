@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Facturation",
-    "description": "Affiche dans DeepSeek Harness le solde du compte DeepSeek, les dépenses du jour et par session, le coût par tour et un classement des dépenses par session.",
+    "description": "Affiche dans l'en-tête de session le solde DeepSeek et les dépenses du jour, le coût de chaque tour sous sa réponse et les dépenses de cette conversation près du compositeur, avec un panneau de classement depuis le badge d'en-tête. Le solde nécessite une clé API DeepSeek ou un compte DeepSeek connecté ; les dépenses sont des estimations calculées à partir de l'usage enregistré.",
     "detail": "docs/DETAIL.md"
   }
 }

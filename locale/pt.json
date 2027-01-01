@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Faturamento",
-    "description": "Mostra no DeepSeek Harness o saldo da conta DeepSeek, os gastos de hoje e por sessão, o custo por turno e um ranking de gastos por sessão.",
+    "description": "Mostra no cabeçalho da sessão o saldo DeepSeek e os gastos de hoje, o custo de cada turno sob sua resposta e os gastos desta conversa ao lado do compositor, com um painel de ranking a partir do selo do cabeçalho. O saldo exige uma chave de API DeepSeek ou uma conta DeepSeek conectada; os gastos são estimativas calculadas a partir do uso registrado.",
     "detail": "docs/DETAIL.md"
   }
 }

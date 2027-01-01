@@ -1,5 +1,5 @@
 ---
-description: "在 DeepSeek Harness 中添加 DeepSeek 账号余额、今日与对话花费、每轮开销和会话花费排行。"
+description: "在 DeepSeek Harness 的会话头部和输入框中显示 DeepSeek 余额、今日花费、每轮开销、对话花费和会话排行。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-这个 Bundle 在 DeepSeek Harness 中添加 DeepSeek 余额与花费显示：会话头部的余额与今日花费徽标、带会话花费排行的详情面板、每轮开销，以及输入框里的对话花费胶囊。在 dsh 0.4 profile 中执行一条命令即可安装；有 API key 或已登录 DeepSeek 账号时，余额读取 `/user/balance`。花费数据是按已记录会话用量和公布峰谷价格估算的结果，不是账单。
+这个 Bundle 在 DeepSeek Harness 中添加 DeepSeek 余额与花费显示：会话头部的余额与今日花费徽标、带会话花费排行的详情面板、每轮开销，以及输入框里的对话花费胶囊。没有任何内置 dsh profile 包含它；在 dsh 0.4 profile 中用一条 `dsh plugin` 命令安装，也可用同样的方式移除。余额使用 API key 或已登录 DeepSeek 账号读取 `/user/balance`；花费数据是按已记录用量估算的结果，不是账单。
 
 ## 目录
 
@@ -43,7 +43,7 @@ dsh plugin --profile <name> remove @rayadesu/dsh-billing
 - **每轮开销** — 已完成回复的操作行末尾显示本轮估算金额。
 - **输入框花费胶囊** — 当前对话的花费（含委派的子代理会话），点击展开分项卡片。
 
-带预览图的详情文档见 [docs/DETAIL.zh.md](docs/DETAIL.zh.md)。
+功能预览：[docs/DETAIL.zh.md](docs/DETAIL.zh.md)。
 
 -----
 

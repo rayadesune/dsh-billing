@@ -1,7 +1,7 @@
 {
   "name": "@rayadesu/dsh-billing",
   "version": "3.0.1",
-  "description": "DeepSeek Harness billing bundle: account balance, today's and conversation spend, turn cost, and session ranking.",
+  "description": "Shows DeepSeek balance and today's spend, per-turn cost, conversation spend, and a session ranking in the DeepSeek Harness session header and composer.",
   "icon": "./icon.svg",
   "license": "MIT",
   "repository": {
@@ -38,6 +38,7 @@
     },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
@@ -50,9 +51,6 @@
     "README.md",
     "README.zh.md",
     "README.i18n.yaml",
-    "preview-overview.png",
-    "preview-turn-cost.png",
-    "preview-detail.png",
     "LICENSE"
   ],
   "peerDependencies": {

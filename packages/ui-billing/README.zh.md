@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-这个浏览器插件在会话头部添加 DeepSeek 账号余额与今日花费徽标、带今日分项和会话排行的详情面板、已完成回合末尾的每轮开销，以及显示当前对话花费（含委派子代理）的输入框胶囊。它挂载来自 [@rayadesu/dsh-llm-billing](../llm-billing/README.zh.md) 的 `billing` Remote，并通过 `billingTodaySpend` 投影实时更新对话花费。余额读取 `/user/balance`；花费金额为估算值。大多数用户通过 [@rayadesu/dsh-billing](../../README.zh.md) Bundle 获得它。
+浏览器界面在会话头部显示 DeepSeek 账号余额与今日花费，在详情面板显示今日 Token、花费与会话排行，在每个已完成回合末尾显示估算开销，并在输入框旁显示当前对话花费（含委派子代理）。对话花费实时更新，页面可见时余额会定时刷新。余额读取需要 DeepSeek API key 或已登录的 DeepSeek 账号，花费金额为估算值。大多数用户安装 [@rayadesu/dsh-billing](../../README.zh.md) Bundle，它会连同 [@rayadesu/dsh-llm-billing](../llm-billing/README.zh.md) 数据源一起挂载本界面。
 
 ## 目录
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Facturación",
-    "description": "Muestra en DeepSeek Harness el saldo de la cuenta DeepSeek, el gasto de hoy y por sesión, el coste por turno y una clasificación de gasto por sesión.",
+    "description": "Muestra en la cabecera de sesión el saldo de DeepSeek y el gasto de hoy, el coste de cada turno bajo su respuesta y el gasto de esta conversación junto al compositor, con un panel de clasificación desde el indicador de la cabecera. El saldo necesita una clave API de DeepSeek o una cuenta de DeepSeek iniciada; los gastos son estimaciones calculadas a partir del uso registrado.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-这个宿主插件让 DeepSeek Harness 能显示真实的 DeepSeek 账号余额，以及按会话、每轮和每日估算的花费。它用配置的 API key 读取 `/user/balance`，没有 key 时改用已登录 DeepSeek 账号的凭据，并按公布的峰谷价格表对已记录用量计价。它暴露 `billing` Remote，并为浏览器半注册 `billingTodaySpend` 投影单元。大多数用户通过 [@rayadesu/dsh-billing](../../README.zh.md) Bundle 获得它。
+这个包提供 DeepSeek Harness 计费界面读取的 DeepSeek 账号余额，以及按会话、每轮和每日估算的花费。它用配置的 API key 读取 `/user/balance`，没有 key 时改用已登录 DeepSeek 账号的凭据，并按公布的峰谷价格表对已记录用量计价。其他宿主插件可以消费它提供的 `billing` Remote 和 `billingTodaySpend` 投影。大多数用户安装 [@rayadesu/dsh-billing](../../README.zh.md) Bundle，它会连同浏览器界面一起挂载本包。
 
 ## 目录
 

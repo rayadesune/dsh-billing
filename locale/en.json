@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Billing",
-    "description": "Shows DeepSeek account balance, today's and per-session spend, turn cost, and a session-spend ranking in DeepSeek Harness.",
+    "description": "Shows the DeepSeek balance and today's spend in the session header, each turn's cost under its reply, and this conversation's spend beside the composer, with a ranking panel from the header chip. Balance reads need a DeepSeek API key or a signed-in DeepSeek account; spend amounts are estimates priced from recorded usage.",
     "detail": "docs/DETAIL.md"
   }
 }

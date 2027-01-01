@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "課金",
-    "description": "DeepSeek Harness に DeepSeek アカウント残高、本日とセッションごとの支出、ターンごとの費用、セッション支出ランキングを表示します。",
+    "description": "セッションヘッダーに DeepSeek 残高と本日の支出、各返信の下にターンの費用、入力欄の横にこの会話の支出を表示し、ヘッダーのバッジからランキングパネルを開けます。残高の取得には DeepSeek API キーまたはログイン済みの DeepSeek アカウントが必要です。支出額は記録された使用量から算出した推定値です。",
     "detail": "docs/DETAIL.md"
   }
 }

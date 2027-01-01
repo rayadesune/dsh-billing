@@ -7,9 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions: [Sem
 
 ### Documentation and repository conventions
 - Rewrote the three README pairs to the DSH package templates (frontmatter, Summary under 100 words, folded internals, Model Experience, Known Limitations, Dev Note) and kept them concise.
-- Added bilingual plugin detail documents (`docs/DETAIL.md` / `docs/DETAIL.zh.md`), `meta.detail` in the bundle locale files, and eight-language locale metadata for all packages.
-- `README.i18n.yaml` records now use per-heading section hashes; `pnpm run verify-translation-pairing` records and checks the pairs.
-- Bundle manifest now declares `type`, `main`, `exports["."]`, and a Cordis peer; the browser plugin declares its primitives/chat peers and client inject entries; the dsh engine range is capped at `<0.5.0-0`.
+- Added bilingual plugin detail documents (`docs/DETAIL.md` / `docs/DETAIL.zh.md`) as the official single-image preview over a self-contained 640×360 `docs/preview.svg`, wired through `meta.detail` in the bundle locale files; eight-language locale metadata for all packages, with the bundle description carrying usage and limitations.
+- `README.i18n.yaml` records now use per-heading normalized-section hashes; `pnpm run verify-translation-pairing` checks bilingual line/structure signatures, language switchers, source-side link locales, and record freshness.
+- Bundle manifest now declares `type`, `main`, `exports["."]`, `./icon`, and a Cordis peer; the browser plugin declares its primitives/chat peers and client inject entries; subpackages export `./icon` and package their exported `src`; dsh engine range is capped at `<0.5.0-0`; icons follow the 36×36 self-contained SVG artwork convention.
 
 ## [3.0.0] — 2027-01-01
 

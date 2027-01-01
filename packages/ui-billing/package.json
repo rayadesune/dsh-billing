@@ -20,6 +20,7 @@
     },
     "./src/*": "./src/*",
     "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -115,6 +116,7 @@
     "icon.svg",
     "lib/index.js",
     "lib/client.js",
-    "lib/types/**/*.d.ts"
+    "lib/types/**/*.d.ts",
+    "src"
   ]
 }

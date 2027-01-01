@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /:
-  en: c956d61338279149
-  zh: 688413abf2f68a14
+  en: ad86cc390645b83f
+  zh: e67087bbeebdab8d
 /rayadesu-dsh-billing:
-  en: 035b8c7417bfa2ee
-  zh: 02defbf8367590e7
+  en: 17270fd4b6b9ae13
+  zh: 85c5e026063f15cc
 /rayadesu-dsh-billing/summary:
-  en: a1d0ef8b6c7343c7
-  zh: 8f26b57ed9261358
+  en: 54cb942d7ec9ab47
+  zh: 0907ee1b7702d39c
 /rayadesu-dsh-billing/table-of-contents:
   en: e83bd6d929900960
   zh: 3224495f971d45ee
@@ -18,14 +18,14 @@
   en: 48d41135c811f8cc
   zh: 4b99fc7ccd94c1d4
 /rayadesu-dsh-billing/use-this-package/what-you-get:
-  en: 310d23684511e4ff
-  zh: 83ecb0412fa92299
+  en: 406f5e3570fd7bd7
+  zh: 52aaa4ef54f8dab8
 /rayadesu-dsh-billing/understand-the-implementation:
-  en: 47dd1df7db1f0631
-  zh: 1c98d639b8e31b79
+  en: 53033bc488e28676
+  zh: f5cb3f3c083e8fea
 /rayadesu-dsh-billing/further-exploration:
-  en: 54e4fc2c9cecfb8f
-  zh: 044d0116293ce5d9
+  en: 186981f4c910e754
+  zh: f29e3d16cb4ac8f2
 /rayadesu-dsh-billing/model-experience:
   en: 698db50409e0a325
   zh: 6dbaea46d0b699fb
